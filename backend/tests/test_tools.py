@@ -96,9 +96,9 @@ def test_web_crawl_empty_url_short_circuits(fake_tavily):
 
 
 def test_dispatch_table_has_all_tools():
-    assert set(tools.TOOL_HANDLERS) == {"web_search", "web_extract", "web_crawl"}
+    assert set(tools.TOOL_HANDLERS) == {"web_search", "web_extract", "web_crawl", "action_card"}
     schema_names = {s["name"] for s in tools.TOOL_SCHEMAS}
-    assert schema_names == {"web_search", "web_extract", "web_crawl"}
+    assert schema_names == {"web_search", "web_extract", "web_crawl", "action_card"}
 
 
 def test_page_text_cannot_break_out_of_fence(fake_tavily):

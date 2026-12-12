@@ -8,11 +8,22 @@ export interface Source {
   url: string;
 }
 
+export interface Card {
+  urgency: "emergency" | "today" | "routine";
+  problem: string;
+  agency: string;
+  contact: string;
+  source_url: string;
+  do_now: string;
+  report_draft: string;
+}
+
 // Mirrors the events emitted by backend/app/agent.py
 export type AgentEvent =
   | { type: "text"; text: string }
   | { type: "tool_start"; name: string; input: Record<string, unknown> }
   | { type: "sources"; sources: Source[] }
+  | { type: "card"; card: Card }
   | { type: "done"; usage: { input_tokens: number; output_tokens: number; searches: number } }
   | { type: "error"; message: string };
 

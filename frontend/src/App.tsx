@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { streamChat, safeUrl, type ChatMessage, type Source } from "./api";
+import { streamChat, safeUrl, type ChatMessage, type Source, type Card } from "./api";
 
 interface Turn {
   role: "user" | "assistant";
   text: string;
   sources: Source[];
+  cards?: Card[];
   status?: string;
   error?: string;
 }
@@ -98,11 +99,49 @@ function toolStatus(tool: string, args: any): string {
 }
 
 const EXAMPLES = [
-  "Read the Wikipedia article on the history of the internet and give me five key facts.",
-  "Compare the top results for “best laptops for coding in 2025” — where do they agree?",
-  "What's the latest on solid-state batteries, and what does it mean for EVs?",
-  "Summarize this week's biggest AI news, with sources.",
+  "My beagle slipped out near Green Lake an hour ago.",
+  "There's an owl sitting on my sidewalk in Fremont and it isn't flying away.",
+  "A neighbor's dog has been chained outside in the freezing rain for two days.",
 ];
+
+/* Printable lost/found flyer. The photo stays in the browser: it is never uploaded. */
+function Flyer({ text }: { text: string }) {
+  const [photo, setPhoto] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [headline, ...body] = text.trim().split("\n");
+
+  function print() {
+    const el = ref.current;
+    if (!el) return;
+    const copy = el.cloneNode(true) as HTMLElement;
+    copy.id = "print-flyer";
+    document.body.appendChild(copy);
+    window.addEventListener("afterprint", () => copy.remove(), { once: true });
+    window.print();
+  }
+
+  return (
+    <div className="flyer-tools">
+      <label>
+        Add a photo{" "}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) setPhoto(URL.createObjectURL(file));
+          }}
+        />
+      </label>
+      <div className="flyer" ref={ref}>
+        <h2>{headline}</h2>
+        {photo && <img src={photo} alt="Your pet" />}
+        <p>{body.join("\n").trim()}</p>
+      </div>
+      <button type="button" onClick={print}>Print flyer</button>
+    </div>
+  );
+}
 
 /* ── App ────────────────────────────────────────────────────────────── */
 export default function App() {
@@ -144,8 +183,14 @@ export default function App() {
 
     // The API is stateless: resend prior turns, within the backend limits (20 messages, 40k chars each).
     const past: ChatMessage[] = turns
-      .filter((t) => t.text)
-      .map((t) => ({ role: t.role, content: t.text.slice(0, 40000) }))
+      .map((t) => ({
+        role: t.role,
+        content: [...(t.cards ?? []).map((c) => `Card: ${c.problem} -> ${c.agency}, ${c.contact}`), t.text]
+          .filter(Boolean)
+          .join("\n")
+          .slice(0, 40000),
+      }))
+      .filter((m) => m.content)
       .slice(-19);
     while (past[0]?.role === "assistant") past.shift();
     setTurns((prev) => [
@@ -173,6 +218,9 @@ export default function App() {
               break;
             case "sources":
               patchLast((t) => ({ ...t, sources: [...t.sources, ...evt.sources] }));
+              break;
+            case "card":
+              patchLast((t) => ({ ...t, cards: [...(t.cards ?? []), evt.card], status: "Working on your cards" }));
               break;
             case "error":
               patchLast((t) => ({ ...t, error: evt.message, status: undefined }));
@@ -213,8 +261,8 @@ export default function App() {
           <LogoMark />
         </div>
         <div className="brand-text">
-          <h1>Build Day Agent</h1>
-          <p>Claude + Tavily · live web research</p>
+          <h1>Voiceless</h1>
+          <p>A voice for animals who can't ask for help · Claude + Tavily</p>
         </div>
         <span className={`live-dot ${backendUp === true ? "up" : backendUp === false ? "down" : ""}`}>
           <i /> {backendUp === true ? "Connected" : backendUp === false ? "Offline" : "Checking"}
@@ -224,11 +272,8 @@ export default function App() {
       <div className="log" ref={logRef}>
         {isEmpty ? (
           <div className="empty">
-            <h2>Ask anything. Get a researched answer.</h2>
-            <p>
-              This agent searches the live web, opens the actual pages, and reads
-              them — then writes up what it found, with sources. Try one of these:
-            </p>
+            <h2>An animal needs help? Just say it.</h2>
+            <p>Lost pet, hurt wildlife, or something that worries you. Get who to call, what to do now, and a flyer or report ready to send.</p>
             <div className="examples">
               {EXAMPLES.map((ex) => (
                 <button key={ex} className="example" onClick={() => send(ex)}>
@@ -254,6 +299,32 @@ export default function App() {
                         <span>{t.status ?? "Answering"}…</span>
                       </div>
                     )}
+                    {t.cards?.map((c, j) => {
+                      const href = safeUrl(c.source_url);
+                      const official = !!href && new URL(href).hostname.endsWith(".gov");
+                      return (
+                        <section key={j} className={`card ${c.urgency}`}>
+                          <span className="badge">{c.urgency}</span>
+                          <h3>{c.problem}</h3>
+                          <p className="agency">{c.agency}</p>
+                          <p className="contact">{c.contact}</p>
+                          <p>{c.do_now}</p>
+                          {href && (
+                            <a href={href} target="_blank" rel="noopener noreferrer">
+                              {official ? "✓ .gov source" : "Source"}: {domainOf(href)}
+                            </a>
+                          )}
+                          <details>
+                            <summary>Ready-to-send flyer or report</summary>
+                            <p className="draft">{c.report_draft}</p>
+                            <button type="button" onClick={() => void navigator.clipboard.writeText(c.report_draft)}>
+                              Copy text
+                            </button>
+                            {/^(LOST|FOUND)\b/i.test(c.report_draft.trim()) && <Flyer text={c.report_draft} />}
+                          </details>
+                        </section>
+                      );
+                    })}
                     {t.text && (
                       <div className="answer">
                         <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: MarkdownLink, img: MarkdownImage }}>
@@ -309,9 +380,9 @@ export default function App() {
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask a research question…"
+            placeholder="What's happening with the animal?"
             disabled={busy}
-            aria-label="Research question"
+            aria-label="Describe the situation"
             maxLength={8000}
             autoFocus
           />

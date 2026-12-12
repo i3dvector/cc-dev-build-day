@@ -630,3 +630,23 @@ header {
     transition-duration: 0.001ms !important;
   }
 }
+.card { border: 1px solid #8886; border-left: 6px solid #6a8; border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+.card.emergency { border-left-color: #e5533d; }
+.card.today { border-left-color: #e0a030; }
+.card h3 { margin: 6px 0 2px; }
+.card p { margin: 6px 0; }
+.card .badge { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.card .contact { font-weight: 700; font-size: 1.1rem; }
+.card .draft { white-space: pre-wrap; }
+
+.flyer-tools { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.flyer { background: #fff; color: #111; text-align: center; padding: 20px; border-radius: 8px; width: 100%; max-width: 420px; box-sizing: border-box; }
+.flyer h2 { margin: 0 0 10px; font: 800 2.2rem/1.1 system-ui, sans-serif; color: #c0261b; }
+.flyer img { max-width: 100%; max-height: 320px; object-fit: contain; }
+.flyer p { white-space: pre-wrap; font: 500 1.05rem/1.4 system-ui, sans-serif; color: #111; }
+#print-flyer { display: none; }
+@media print {
+  body > *:not(#print-flyer) { display: none !important; }
+  #print-flyer { display: block; max-width: none; }
+  #print-flyer img { max-height: 50vh; }
+}

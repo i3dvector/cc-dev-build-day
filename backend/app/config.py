@@ -17,7 +17,7 @@ EFFORT = os.getenv("CLAUDE_EFFORT", "medium")  # low | medium | high | xhigh | m
 MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "16000"))
 
 # Safety rails for the agent loop.
-MAX_TURNS = int(os.getenv("MAX_TURNS", "6"))  # model<->tool round trips per request
+MAX_TURNS = int(os.getenv("MAX_TURNS", "8"))  # model<->tool round trips per request
 MAX_RESULTS_PER_SEARCH = int(os.getenv("MAX_RESULTS_PER_SEARCH", "5"))
 MAX_CHARS_PER_RESULT = int(os.getenv("MAX_CHARS_PER_RESULT", "1500"))
 

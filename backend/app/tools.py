@@ -88,6 +88,28 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "action_card",
+        "description": (
+            "Show the user one action card for ONE distinct problem. Call once per problem, most urgent "
+            "first, after researching. Only use contacts and URLs that appeared in tool results."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "urgency": {"type": "string", "enum": ["emergency", "today", "routine"]},
+                "problem": {"type": "string", "description": "Short title of this problem."},
+                "agency": {"type": "string", "description": "Who owns it."},
+                "contact": {"type": "string", "description": "Phone number and/or online form. 'Not verified' if unsure."},
+                "source_url": {"type": "string", "description": "Page the contact came from."},
+                "do_now": {"type": "string", "description": "Immediate safety steps, 1-3 short sentences."},
+                "report_draft": {"type": "string", "description": "Ready-to-send report in the user's voice. [brackets] for unknowns."},
+            },
+            "required": ["urgency", "problem", "agency", "contact", "source_url", "do_now", "report_draft"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 _tavily: TavilyClient | None = None
@@ -216,7 +238,12 @@ async def _dispatch_web_crawl(args: dict[str, Any]):
     return await web_crawl(str(args["url"]), str(args.get("goal", "")))
 
 
+async def _dispatch_action_card(args: dict[str, Any]):
+    return "Card shown to the user.", []
+
+
 TOOL_HANDLERS = {
+    "action_card": _dispatch_action_card,
     "web_search": _dispatch_web_search,
     "web_extract": _dispatch_web_extract,
     "web_crawl": _dispatch_web_crawl,
