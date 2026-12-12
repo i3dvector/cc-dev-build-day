@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Home, Info, Menu, Moon, PawPrint, Sun, ArrowRight } from "lucide-react";
 import { FLOWS, type FlowId } from "@/flows";
 import { FlowPage } from "@/components/FlowPage";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -25,12 +26,12 @@ const FAQ = [
 
 function useDark() {
   const [dark, setDark] = useState(() => {
-    const saved = localStorage.getItem("theme");
-    return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const saved = localStorage.getItem("voiceless-theme");
+    return saved === "dark"; // light unless the user chose dark
   });
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
+    localStorage.setItem("voiceless-theme", dark ? "dark" : "light");
   }, [dark]);
   return [dark, setDark] as const;
 }
@@ -121,6 +122,7 @@ export default function App() {
           )}
           {/* Flow pages stay mounted so results survive switching tabs. */}
           {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
+          <Footer />
           </div>
         </main>
       </div>

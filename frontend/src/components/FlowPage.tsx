@@ -136,6 +136,11 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
         </Alert>
       )}
 
+      {cards.length > 0 && (
+        <p className="rounded-lg border border-dashed p-3 text-base text-muted-foreground">
+          <strong className="text-foreground">AI-generated.</strong> Check phone numbers and rules with each card's source before relying on them.
+        </p>
+      )}
       {cards.map((c, i) => <ActionCard key={`${round}-${i}`} card={c} step={i + 1} />)}
       {flyer && !run.busy && <Flyer key={round} initial={flyer.report_draft} photo={photo} />}
       {run.asked && <ZipMap zip={sentZip} find={flow.find} />}

@@ -1,0 +1,27 @@
+const LINKS = [
+  ["Seattle Animal Shelter", "https://www.seattle.gov/animal-shelter"],
+  ["King County: lost a pet", "https://kingcounty.gov/LostAPet"],
+  ["PAWS: found a wild animal", "https://paws.org/resources/found-a-wild-animal/"],
+  ["WDFW: wildlife rehabilitators", "https://wdfw.wa.gov/species-habitats/living/injured-wildlife/rehabilitation/find?county=All"],
+];
+
+export function Footer() {
+  return (
+    <footer className="mt-12 space-y-4 border-t pt-6 text-base text-muted-foreground">
+      <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Official resources">
+        {LINKS.map(([label, href]) => (
+          <a key={href} className="underline hover:text-foreground" href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+        ))}
+      </nav>
+      <p>
+        <strong className="text-foreground">AI-generated guidance.</strong> Answers are written by AI (Claude) from live web search
+        (Tavily) and may be wrong or out of date. Check phone numbers, hours and rules with the linked source before relying on them.
+      </p>
+      <p>
+        Voiceless is not a government agency, a veterinary service or an emergency service, and gives no veterinary or legal advice.
+        In an emergency, call 911.
+      </p>
+      <p>© 2026 Voiceless · Built at the Claude × Tavily Build Day, Seattle</p>
+    </footer>
+  );
+}

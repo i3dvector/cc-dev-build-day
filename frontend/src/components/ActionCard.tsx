@@ -50,12 +50,12 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
           )}
         </div>
 
-        <ul className="space-y-2">
+        <ul className="space-y-3 text-lg leading-relaxed">
           {card.steps.map((s, i) => (
             <li key={i}>
               <label className="flex cursor-pointer items-start gap-3">
                 <Checkbox
-                  className="mt-1"
+                  className="mt-1 size-6 border-2 border-foreground/50 bg-card"
                   checked={done.includes(i)}
                   onCheckedChange={(v) => setDone((d) => (v ? [...d, i] : d.filter((x) => x !== i)))}
                 />
@@ -66,9 +66,9 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
         </ul>
 
         {card.warning && (
-          <Alert>
+          <Alert className="border-2 border-amber-500 bg-amber-50 text-base dark:bg-amber-950/40">
             <TriangleAlert />
-            <AlertDescription className="text-foreground">{card.warning}</AlertDescription>
+            <AlertDescription className="text-base font-medium text-foreground">{card.warning}</AlertDescription>
           </Alert>
         )}
 
