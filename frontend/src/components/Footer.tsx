@@ -21,7 +21,12 @@ export function Footer() {
         Voiceless is not a government agency, a veterinary service or an emergency service, and gives no veterinary or legal advice.
         In an emergency, call 911.
       </p>
-      <p>© 2026 Voiceless · Built at the Claude × Tavily Build Day, Seattle</p>
+      <p>
+        © 2026 Voiceless · Built at the{" "}
+        <a className="underline hover:text-foreground" href="https://luma.com/claude-74no" target="_blank" rel="noopener noreferrer">
+          Claude × Tavily Build Day, Seattle
+        </a>
+      </p>
     </footer>
   );
 }
