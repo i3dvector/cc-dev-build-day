@@ -108,7 +108,10 @@ const EXAMPLES = [
 function Flyer({ text }: { text: string }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const [headline, ...body] = text.trim().split("\n");
+  const [draft, setDraft] = useState(() =>
+    text.trim().split("\n").filter((l) => !/^\s*\[photo[^\]]*\]\s*$/i.test(l)).join("\n"),
+  );
+  const [headline, ...body] = draft.split("\n");
 
   function print() {
     const el = ref.current;
@@ -132,6 +135,10 @@ function Flyer({ text }: { text: string }) {
             if (file) setPhoto(URL.createObjectURL(file));
           }}
         />
+      </label>
+      <label className="flyer-edit">
+        Fill in the [brackets], then print
+        <textarea rows={9} value={draft} onChange={(e) => setDraft(e.target.value)} />
       </label>
       <div className="flyer" ref={ref}>
         <h2>{headline}</h2>
@@ -339,11 +346,11 @@ export default function App() {
                       </div>
                     )}
                     {t.sources.length > 0 && (
-                      <div className="sources">
-                        <div className="sources-label">
+                      <details className="sources">
+                        <summary className="sources-label">
                           <GlobeIcon />
-                          Sources
-                        </div>
+                          Sources ({dedupeSources(t.sources).length})
+                        </summary>
                         <div className="source-list">
                           {dedupeSources(t.sources).map((s) => (
                             <a
@@ -359,7 +366,7 @@ export default function App() {
                             </a>
                           ))}
                         </div>
-                      </div>
+                      </details>
                     )}
                   </>
                 )}

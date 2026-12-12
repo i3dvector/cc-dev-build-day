@@ -142,6 +142,7 @@ def _web_search_sync(query: str, topic: str) -> dict[str, Any]:
         topic=topic,
         max_results=config.MAX_RESULTS_PER_SEARCH,
         search_depth="basic",
+        exclude_domains=["quora.com", "reddit.com", "pinterest.com"],
     )
 
 

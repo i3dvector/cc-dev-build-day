@@ -89,8 +89,10 @@ async def run_agent(history: list[dict[str, str]]) -> AsyncIterator[dict[str, An
     if config.ENABLE_FALLBACKS:
         request_extras = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
 
+    wrote_text = False
     try:
         for _turn in range(config.MAX_TURNS):
+            new_turn = True
             async with client.beta.messages.stream(
                 model=config.MODEL,
                 max_tokens=config.MAX_OUTPUT_TOKENS,
@@ -103,7 +105,10 @@ async def run_agent(history: list[dict[str, str]]) -> AsyncIterator[dict[str, An
             ) as stream:
                 async for event in stream:
                     if event.type == "text":
-                        yield {"type": "text", "text": event.text}
+                        # Separate text written before and after a tool call.
+                        lead = "\n\n" if new_turn and wrote_text else ""
+                        new_turn, wrote_text = False, True
+                        yield {"type": "text", "text": lead + event.text}
                 final = await stream.get_final_message()
 
             usage["input_tokens"] += final.usage.input_tokens

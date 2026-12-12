@@ -650,3 +650,9 @@ header {
   #print-flyer { display: block; max-width: none; }
   #print-flyer img { max-height: 50vh; }
 }
+
+.card .contact { font-weight: 600; font-size: .98rem; overflow-wrap: anywhere; }
+.sources summary { cursor: pointer; }
+.flyer-edit { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 420px; }
+.flyer-edit textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; font: inherit; }
+@media print { html, body { background: #fff !important; } body::before, body::after { display: none !important; } }
