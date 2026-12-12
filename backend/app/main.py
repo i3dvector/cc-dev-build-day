@@ -32,7 +32,7 @@ app.add_middleware(
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=8000)
+    content: str = Field(min_length=1, max_length=40000)
 
 
 class ChatRequest(BaseModel):

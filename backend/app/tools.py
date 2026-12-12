@@ -104,9 +104,12 @@ def _client() -> TavilyClient:
 
 def _fence(title: str, url: str, content: str, index: int, cap: int) -> str:
     """Fence one page of untrusted web content in tags, truncated to `cap` chars."""
+    # Escape angle brackets so page text cannot close our tags and pose as trusted text.
+    title, content = (s.replace("<", "&lt;").replace(">", "&gt;") for s in (title, content[:cap]))
+    url = url.replace("<", "%3C").replace(">", "%3E")
     return (
         f'<result index="{index}">\n<title>{title}</title>\n'
-        f'<url>{url}</url>\n<content>{content[:cap]}</content>\n</result>'
+        f'<url>{url}</url>\n<content>{content}</content>\n</result>'
     )
 
 
@@ -159,7 +162,7 @@ async def web_extract(urls: list[str], focus: str = "") -> tuple[str, list[dict[
     results = data.get("results", [])
 
     lines = [
-        _fence(r.get("title", "") or r.get("url", ""), r.get("url", ""), r.get("raw_content") or r.get("content") or "", i, config.MAX_CHARS_PER_RESULT)
+        _fence(r.get("title", "") or r.get("url", ""), r.get("url", ""), r.get("raw_content") or r.get("content") or "", i, config.EXTRACT_MAX_CHARS)
         for i, r in enumerate(results, 1)
     ]
     failed = data.get("failed_results", [])
@@ -190,7 +193,7 @@ async def web_crawl(url: str, goal: str = "") -> tuple[str, list[dict[str, str]]
     results = data.get("results", [])
 
     lines = [
-        _fence(r.get("title", "") or r.get("url", ""), r.get("url", ""), r.get("raw_content") or r.get("content") or "", i, config.MAX_CHARS_PER_RESULT)
+        _fence(r.get("title", "") or r.get("url", ""), r.get("url", ""), r.get("raw_content") or r.get("content") or "", i, config.EXTRACT_MAX_CHARS)
         for i, r in enumerate(results, 1)
     ]
     text = "<crawled_pages>\n" + "\n".join(lines) + "\n</crawled_pages>" if lines else "No pages crawled."

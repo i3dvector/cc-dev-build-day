@@ -23,6 +23,7 @@ MAX_CHARS_PER_RESULT = int(os.getenv("MAX_CHARS_PER_RESULT", "1500"))
 
 # Bounds for the deep-research tools (extract / crawl).
 EXTRACT_MAX_URLS = int(os.getenv("EXTRACT_MAX_URLS", "5"))  # pages read per web_extract call
+EXTRACT_MAX_CHARS = int(os.getenv("EXTRACT_MAX_CHARS", "8000"))  # per page read by extract/crawl
 CRAWL_MAX_PAGES = int(os.getenv("CRAWL_MAX_PAGES", "5"))    # pages per web_crawl call
 
 # Server-side refusal fallback (recommended for claude-opus-5-5). Turn off if the API rejects it.
