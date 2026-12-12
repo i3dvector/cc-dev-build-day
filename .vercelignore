@@ -6,6 +6,6 @@ backend/tests
 **/__pycache__
 frontend/dist
 *.local.md
-*.jpg
+IMG*.jpg
 Build Concept.md
 VRB - Meeting Notes.md
