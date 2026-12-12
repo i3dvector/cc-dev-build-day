@@ -96,9 +96,9 @@ def test_web_crawl_empty_url_short_circuits(fake_tavily):
 
 
 def test_dispatch_table_has_all_tools():
-    assert set(tools.TOOL_HANDLERS) == {"web_search", "web_extract", "web_crawl", "action_card"}
+    assert set(tools.TOOL_HANDLERS) == {"web_search", "web_extract", "web_crawl", "web_map", "action_card"}
     schema_names = {s["name"] for s in tools.TOOL_SCHEMAS}
-    assert schema_names == {"web_search", "web_extract", "web_crawl", "action_card"}
+    assert schema_names == {"web_search", "web_extract", "web_crawl", "web_map", "action_card"}
 
 
 def test_page_text_cannot_break_out_of_fence(fake_tavily):
@@ -107,3 +107,12 @@ def test_page_text_cannot_break_out_of_fence(fake_tavily):
     text, _ = run(tools.web_search("q"))
     assert text.count("</search_results>") == 1
     assert "&lt;/content&gt;" in text
+
+
+def test_watch_merges_and_dedupes(monkeypatch):
+    from app import watch
+
+    monkeypatch.setattr(watch, "_search", lambda q, **k: [{"url": "https://pawboost.com/1", "title": "A", "content": "x"},
+                                                   {"url": "https://blog.example.com/x", "title": "B", "content": "y"}])
+    results = run(watch.find_posts("dog", "beagle", "Green Lake, Seattle"))
+    assert [r["url"] for r in results] == ["https://pawboost.com/1"]

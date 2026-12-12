@@ -7,6 +7,8 @@ import { safeUrl } from "@/api";
 import { useRun } from "@/lib/useRun";
 import { ActionCard } from "@/components/ActionCard";
 import { Flyer, readPhoto, type Photo } from "@/components/Flyer";
+import { Watch, type PetCase } from "@/components/Watch";
+import { parseDraft } from "@/lib/poster";
 import { ZipMap } from "@/components/ZipMap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,17 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
   const fill = (s: string) => s.replaceAll("[PET NAME]", pet || "[PET NAME]").replaceAll("[PHONE]", phone || "[PHONE]");
   const cards = run.cards.map((c) => ({ ...c, report_draft: fill(c.report_draft) }));
   const flyer = id === "lost" ? cards.find((c) => FLYER.test(c.report_draft)) : undefined;
+
+  const draft = flyer && !run.busy ? parseDraft(flyer.report_draft) : null;
+  const petCase: PetCase | null = draft
+    ? {
+        id: [pet, draft.breed, sentZip].join("|").toLowerCase(),
+        name: pet,
+        animal: /cat/i.test(draft.headline) ? "cat" : /dog/i.test(draft.headline) ? "dog" : "pet",
+        breed: draft.breed,
+        area: draft.lastSeen || sentZip || "Seattle, WA",
+      }
+    : null;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -145,6 +158,7 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
       )}
       {cards.map((c, i) => <ActionCard key={`${round}-${i}`} card={c} step={i + 1} />)}
       {flyer && !run.busy && <Flyer key={round} initial={run.cards.find((c) => FLYER.test(c.report_draft))!.report_draft} pet={pet} phone={phone} photo={photo} />}
+      {id === "lost" && <Watch current={petCase} />}
       {run.asked && <ZipMap zip={sentZip} find={flow.find} />}
 
       {run.sources.length > 0 && (

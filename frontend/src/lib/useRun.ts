@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { statusFor } from "@/lib/tavily";
 import { streamChat, type Card, type ChatMessage, type Source } from "@/api";
 
 export interface Run {
@@ -38,8 +39,7 @@ export function useRun() {
             reply += e.text;
             patch((r) => ({ text: r.text + e.text }));
           } else if (e.type === "tool_start") {
-            const q = typeof e.input.query === "string" ? `: ${e.input.query}` : "";
-            patch(() => ({ status: e.name === "web_search" ? `Searching the web${q}` : "Reading official pages" }));
+            patch(() => ({ status: statusFor(e.name, e.input) }));
           } else if (e.type === "card") {
             reply += `\nCard: ${e.card.problem} -> ${e.card.agency}, ${e.card.phone}`;
             patch((r) => ({ cards: [...r.cards, e.card], status: "Writing your plan" }));

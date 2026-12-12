@@ -13,7 +13,7 @@ Describe the situation in plain words. Voiceless finds the right local agency, a
 
 | Flow | You get |
 |---|---|
-| Lost or found pet | Shelter to contact, checklist, editable flyer with your photo, PDF and social sharing |
+| Lost or found pet | Shelter to contact, checklist, editable flyer with your photo, PDF, social sharing, and a saved case that flags new found-pet listings |
 | Hurt wildlife | Whether to step in, what not to do, which rehabilitator to call |
 | Report a concern | Who has jurisdiction, what to safely record, a factual report to send |
 
@@ -21,7 +21,11 @@ Each action card has call, email and directions buttons (when verified details e
 
 ## How it uses Claude and Tavily
 1. **Claude** (Sonnet 5.5, Messages API, tool use) reads the situation and plans what to look up.
-2. **Tavily** search, extract and crawl fetch pages live. Nothing is pre-written or cached.
+2. **Tavily** fetches the live web. Nothing is pre-written or cached.
+   - **Search**: finds the right local agency, and powers *Watch for my pet*
+   - **Extract**: reads official pages in full to confirm details
+   - **Map**: lists an agency site's pages to find the exact report form
+   - **Crawl**: surveys a shelter or rescue site
 3. Claude returns each action through a strict `action_card` tool, so the UI gets structured fields instead of a wall of text.
 4. Results stream to the browser over Server-Sent Events.
 

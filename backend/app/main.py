@@ -9,13 +9,14 @@ import os
 from collections.abc import AsyncIterator
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import config
 from .agent import run_agent
+from .watch import find_posts
 
 logging.basicConfig(level=logging.INFO)
 
@@ -49,6 +50,21 @@ def health():
         "anthropic_key_set": bool(os.getenv("ANTHROPIC_API_KEY")),
         "tavily_key_set": bool(config.TAVILY_API_KEY),
     }
+
+
+class WatchRequest(BaseModel):
+    animal: str = Field(min_length=1, max_length=30)
+    breed: str = Field(default="", max_length=60)
+    area: str = Field(min_length=2, max_length=120)
+
+
+@app.post("/api/watch")
+async def watch(req: WatchRequest):
+    try:
+        return {"results": await find_posts(req.animal, req.breed, req.area)}
+    except Exception:
+        logging.getLogger("watch").exception("watch failed")
+        raise HTTPException(status_code=502, detail="Search is unavailable right now.")
 
 
 async def _sse(req: ChatRequest) -> AsyncIterator[str]:

@@ -89,6 +89,23 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "web_map",
+        "description": (
+            "List the page URLs of one website. Use on an agency's site to find the exact online report, "
+            "lost-pet or complaint form when search did not give you that link."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string", "description": "The agency website or section to map."},
+                "goal": {"type": "string", "description": "The page you are looking for."},
+            },
+            "required": ["url", "goal"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "action_card",
         "description": (
             "Show the user one action card for ONE distinct problem. Call once per problem, most urgent "
@@ -242,12 +259,26 @@ async def _dispatch_web_crawl(args: dict[str, Any]):
     return await web_crawl(str(args["url"]), str(args.get("goal", "")))
 
 
+async def web_map(url: str, goal: str = "") -> tuple[str, list[dict[str, str]]]:
+    """List a site's pages with Tavily Map."""
+    data = await asyncio.to_thread(lambda: _client().map(url=url, instructions=goal or None, limit=20))
+    links = [u for u in data.get("results", []) if isinstance(u, str)][:20]
+    body = "\n".join(u.replace("<", "%3C").replace(">", "%3E") for u in links)
+    text = f"<search_results>\n{body}\n</search_results>" if links else "No pages found."
+    return text, [{"title": u, "url": u} for u in links[:5]]
+
+
+async def _dispatch_web_map(args: dict[str, Any]):
+    return await web_map(str(args["url"]), str(args.get("goal", "")))
+
+
 async def _dispatch_action_card(args: dict[str, Any]):
     return "Card shown to the user.", []
 
 
 TOOL_HANDLERS = {
     "action_card": _dispatch_action_card,
+    "web_map": _dispatch_web_map,
     "web_search": _dispatch_web_search,
     "web_extract": _dispatch_web_extract,
     "web_crawl": _dispatch_web_crawl,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, MessageCircle, RotateCcw, Send, Square, X } from "lucide-react";
 import { safeUrl, streamChat, type Card, type ChatMessage, type Source } from "@/api";
 import { ActionCard } from "@/components/ActionCard";
+import { statusFor } from "@/lib/tavily";
 import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +64,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
         [...past, { role: "user", content }],
         (e) => {
           if (e.type === "text") patch((t) => ({ text: t.text + e.text, status: "" }));
-          else if (e.type === "tool_start") patch(() => ({ status: e.name === "web_search" ? "Searching the web" : "Reading pages" }));
+          else if (e.type === "tool_start") patch(() => ({ status: statusFor(e.name, e.input) }));
           else if (e.type === "card") patch((t) => ({ cards: [...t.cards, e.card] }));
           else if (e.type === "sources") patch((t) => ({ sources: [...t.sources, ...e.sources.filter((s) => !t.sources.some((x) => x.url === s.url))] }));
           else if (e.type === "error") patch(() => ({ error: e.message }));
