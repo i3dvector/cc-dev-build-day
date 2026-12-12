@@ -5,7 +5,7 @@ Claude (Messages API, tool use) + Tavily live search, FastAPI backend, React/Typ
 ## Setup
 ```bash
 cp .env.example .env            # add ANTHROPIC_API_KEY and TAVILY_API_KEY
-cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cd ../frontend && npm install
 ```
 
