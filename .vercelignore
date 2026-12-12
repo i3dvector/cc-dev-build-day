@@ -1,0 +1,11 @@
+.env
+.env.*
+backend/.venv
+backend/tests
+**/node_modules
+**/__pycache__
+frontend/dist
+*.local.md
+*.jpg
+Build Concept.md
+VRB - Meeting Notes.md

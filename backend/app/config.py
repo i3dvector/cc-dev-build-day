@@ -12,7 +12,7 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 
 # Model + behaviour knobs.
-MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
+MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 EFFORT = os.getenv("CLAUDE_EFFORT", "medium")  # low | medium | high | xhigh | max
 MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "16000"))
 
@@ -27,7 +27,8 @@ EXTRACT_MAX_CHARS = int(os.getenv("EXTRACT_MAX_CHARS", "8000"))  # per page read
 CRAWL_MAX_PAGES = int(os.getenv("CRAWL_MAX_PAGES", "5"))    # pages per web_crawl call
 
 # Server-side refusal fallback (recommended for claude-opus-5-5). Turn off if the API rejects it.
-ENABLE_FALLBACKS = os.getenv("ENABLE_FALLBACKS", "true").lower() == "true"
+# Haiku has no server-side refusal fallback, so only send it for models that do.
+ENABLE_FALLBACKS = os.getenv("ENABLE_FALLBACKS", "true").lower() == "true" and "haiku" not in MODEL
 
 # Browser origins allowed to call the API (the Vite dev server).
 CORS_ORIGINS = [

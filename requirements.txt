@@ -1,0 +1,5 @@
+anthropic>=2.20,<3
+tavily-python>=0.8
+fastapi>=0.168
+python-dotenv>=1.2
+pydantic>=2.14
