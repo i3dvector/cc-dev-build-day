@@ -1,0 +1,67 @@
+"""FastAPI app: one streaming chat endpoint + a health check.
+
+Run:  cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+"""
+
+import json
+import logging
+import os
+from collections.abc import AsyncIterator
+from typing import Literal
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from . import config
+from .agent import run_agent
+
+logging.basicConfig(level=logging.INFO)
+
+app = FastAPI(title="Build Day Agent")
+
+# CORS: only the frontend origin(s) may call this API from a browser. Never use "*" with credentials.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
+class ChatRequest(BaseModel):
+    # Bounded input: protects your credits from a runaway or malicious client.
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+
+
+@app.get("/api/health")
+def health():
+    """Booleans only - never echo key material."""
+    return {
+        "ok": True,
+        "model": config.MODEL,
+        "anthropic_key_set": bool(os.getenv("ANTHROPIC_API_KEY")),
+        "tavily_key_set": bool(config.TAVILY_API_KEY),
+    }
+
+
+async def _sse(req: ChatRequest) -> AsyncIterator[str]:
+    history = [m.model_dump() for m in req.messages]
+    async for event in run_agent(history):
+        yield f"data: {json.dumps(event)}\n\n"
+
+
+@app.post("/api/chat")
+async def chat(req: ChatRequest):
+    # text/event-stream = Server-Sent Events. X-Accel-Buffering stops nginx-style proxies buffering the stream.
+    return StreamingResponse(
+        _sse(req),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
