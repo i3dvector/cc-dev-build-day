@@ -144,7 +144,7 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
         </p>
       )}
       {cards.map((c, i) => <ActionCard key={`${round}-${i}`} card={c} step={i + 1} />)}
-      {flyer && !run.busy && <Flyer key={round} initial={flyer.report_draft} photo={photo} />}
+      {flyer && !run.busy && <Flyer key={round} initial={run.cards.find((c) => FLYER.test(c.report_draft))!.report_draft} pet={pet} phone={phone} photo={photo} />}
       {run.asked && <ZipMap zip={sentZip} find={flow.find} />}
 
       {run.sources.length > 0 && (
