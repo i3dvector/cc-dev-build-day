@@ -12,9 +12,12 @@ export interface Card {
   urgency: "emergency" | "today" | "routine";
   problem: string;
   agency: string;
-  contact: string;
+  phone: string;
+  email: string;
+  address: string;
   source_url: string;
-  do_now: string;
+  steps: string[];
+  warning: string;
   report_draft: string;
 }
 
