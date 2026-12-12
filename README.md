@@ -22,7 +22,10 @@ Each action card has call, email and directions buttons (when verified details e
 ## How it uses Claude and Tavily
 1. **Claude** (Sonnet 5.5, Messages API, tool use) reads the situation and plans what to look up.
 2. **Tavily** fetches the live web. Nothing is pre-written or cached.
-   - **Search**: finds the right local agency, and powers *Watch for my pet*
+   - **Search**: finds the right local agency
+   - **Research**: writes a cited report on local rules and next steps
+   - **Entity**: profiles the organization on an action card
+   - **Monitor**: *Watch for my pet* re-checks listings and marks what is new
    - **Extract**: reads official pages in full to confirm details
    - **Map**: lists an agency site's pages to find the exact report form
    - **Crawl**: surveys a shelter or rescue site

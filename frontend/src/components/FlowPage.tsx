@@ -9,6 +9,7 @@ import { ActionCard } from "@/components/ActionCard";
 import { Flyer, readPhoto, type Photo } from "@/components/Flyer";
 import { Watch, type PetCase } from "@/components/Watch";
 import { parseDraft } from "@/lib/poster";
+import { DeepResearch } from "@/components/DeepDive";
 import { ZipMap } from "@/components/ZipMap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,12 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
       )}
       {cards.map((c, i) => <ActionCard key={`${round}-${i}`} card={c} step={i + 1} />)}
       {flyer && !run.busy && <Flyer key={round} initial={run.cards.find((c) => FLYER.test(c.report_draft))!.report_draft} pet={pet} phone={phone} photo={photo} />}
+      {cards.length > 0 && !run.busy && (
+        <DeepResearch
+          key={`research-${round}`}
+          topic={`${flow.title} in US ZIP ${sentZip || "98109"}: local laws, official process and best practice. Situation: ${run.asked.split("\n").slice(-1)[0]}`}
+        />
+      )}
       {id === "lost" && <Watch current={petCase} />}
       {run.asked && <ZipMap zip={sentZip} find={flow.find} />}
 

@@ -22,8 +22,11 @@ const NAV = [
 ];
 
 const FEATURES = [
-  ["Search", "Finds the right local agency, live, and re-checks found-pet listings for your saved case."],
+  ["Search", "Finds the right local agency, live, the moment you ask."],
   ["Extract", "Reads official pages in full to confirm numbers, hours and rules."],
+  ["Research", "Reads many sources and writes a cited report on local rules and next steps."],
+  ["Entity", "Profiles the organization on a card, so you know who you are calling."],
+  ["Monitor", "Re-checks found-pet listings for your saved case and marks what is new."],
   ["Map", "Lists an agency website's pages to find the exact report or lost-pet form."],
   ["Crawl", "Surveys a shelter or rescue site when one page is not enough."],
 ];
@@ -33,7 +36,7 @@ function TavilyFeatures() {
     <section aria-label="Powered by Tavily" className="rounded-2xl border-2 border-primary/40 bg-card p-6">
       <h2 className="text-2xl font-bold">Powered by Tavily</h2>
       <p className="text-muted-foreground">Live web access, with Claude deciding what to look up.</p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map(([name, what]) => (
           <div key={name} className="rounded-xl bg-accent p-4">
             <dt className="text-lg font-bold text-primary">{name}</dt>

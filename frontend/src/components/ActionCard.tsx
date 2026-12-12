@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Phone, Mail, ExternalLink, Navigation, Copy, Check, TriangleAlert } from "lucide-react";
+import { Profile } from "@/components/DeepDive";
 import { safeUrl, type Card as CardData } from "@/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -87,6 +88,8 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
             </Button>
           </div>
         </details>
+
+        {card.agency && !/^(you\b|your\b|911)/i.test(card.agency) && <Profile name={card.agency} />}
 
         {source && (
           <a className="inline-flex items-center gap-1 text-sm text-muted-foreground underline" href={source} target="_blank" rel="noopener noreferrer">

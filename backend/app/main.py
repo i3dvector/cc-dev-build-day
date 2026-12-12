@@ -9,13 +9,14 @@ import os
 from collections.abc import AsyncIterator
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import config
 from .agent import run_agent
+from .deep import profile, research_status, start_research
 from .watch import find_posts
 
 logging.basicConfig(level=logging.INFO)
@@ -65,6 +66,38 @@ async def watch(req: WatchRequest):
     except Exception:
         logging.getLogger("watch").exception("watch failed")
         raise HTTPException(status_code=502, detail="Search is unavailable right now.")
+
+
+class ResearchRequest(BaseModel):
+    topic: str = Field(min_length=5, max_length=600)
+
+
+class EntityRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+    place: str = Field(default="", max_length=80)
+
+
+async def _tavily_call(job):
+    try:
+        return await job
+    except Exception:
+        logging.getLogger("deep").exception("tavily call failed")
+        raise HTTPException(status_code=502, detail="Tavily is unavailable right now.")
+
+
+@app.post("/api/research")
+async def research(req: ResearchRequest):
+    return {"id": await _tavily_call(start_research(req.topic))}
+
+
+@app.get("/api/research/{request_id}")
+async def research_result(request_id: str = Path(pattern=r"^[A-Za-z0-9-]{8,64}$")):
+    return await _tavily_call(research_status(request_id))
+
+
+@app.post("/api/entity")
+async def entity(req: EntityRequest):
+    return await _tavily_call(profile(req.name, req.place))
 
 
 async def _sse(req: ChatRequest) -> AsyncIterator[str]:
