@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Share } from "@/components/Share";
 
 export interface Photo {
   dataUrl: string; // JPEG
@@ -65,6 +66,7 @@ export function Flyer({ initial, photo }: { initial: string; photo: Photo | null
           <Button size="lg" onClick={() => download(text, photo)}>
             <Download /> Download PDF
           </Button>
+          <Share text={text} photo={photo} />
         </div>
         <div className="rounded-lg border bg-white p-4 text-center text-black">
           <div className="mb-3 text-4xl font-extrabold text-red-700">{headline}</div>
