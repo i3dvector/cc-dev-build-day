@@ -22,3 +22,6 @@ frontend/dist/
 # logs
 *.log
 .impeccable/config.local.json
+
+# personal notes
+*.local.md
