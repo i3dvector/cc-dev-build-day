@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import { Home, Info, Menu, Moon, PawPrint, Sun, ArrowRight } from "lucide-react";
+import { Home, Info, Menu, MessageCircle, Moon, PawPrint, Sun, ArrowRight } from "lucide-react";
 import { FLOWS, type FlowId } from "@/flows";
 import { FlowPage } from "@/components/FlowPage";
 import { Footer } from "@/components/Footer";
+import { ChatPage } from "@/components/ChatPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-type Page = "home" | "how" | FlowId;
+type Page = "home" | "how" | "chat" | FlowId;
 const IDS = Object.keys(FLOWS) as FlowId[];
 const NAV = [
   { id: "home" as Page, title: "Home", icon: Home },
   ...IDS.map((id) => ({ id: id as Page, title: FLOWS[id].title, icon: FLOWS[id].icon })),
+  { id: "chat" as Page, title: "Ask Voiceless", icon: MessageCircle },
   { id: "how" as Page, title: "How it works", icon: Info },
 ];
 
@@ -122,6 +124,7 @@ export default function App() {
           )}
           {/* Flow pages stay mounted so results survive switching tabs. */}
           {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
+          <div hidden={page !== "chat"}><ChatPage /></div>
           <Footer />
           </div>
         </main>
