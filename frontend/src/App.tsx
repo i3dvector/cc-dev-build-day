@@ -3,19 +3,21 @@ import { Home, Info, Menu, MessageCircle, Moon, PawPrint, Sun, ArrowRight } from
 import { FLOWS, type FlowId } from "@/flows";
 import { FlowPage } from "@/components/FlowPage";
 import { Footer } from "@/components/Footer";
-import { ChatPage } from "@/components/ChatPage";
+import { ChatPanel } from "@/components/ChatPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-type Page = "home" | "how" | "chat" | FlowId;
+type Page = "home" | "how" | FlowId;
 const IDS = Object.keys(FLOWS) as FlowId[];
+/* Soft background photo per section (CC0 / public domain, see public/photos/CREDITS.md). */
+const BACKDROP: Record<Page, string> = { home: "hero", how: "hero", lost: "lost", wildlife: "wildlife", concern: "concern" };
+
 const NAV = [
   { id: "home" as Page, title: "Home", icon: Home },
   ...IDS.map((id) => ({ id: id as Page, title: FLOWS[id].title, icon: FLOWS[id].icon })),
-  { id: "chat" as Page, title: "Ask Voiceless", icon: MessageCircle },
   { id: "how" as Page, title: "How it works", icon: Info },
 ];
 
@@ -41,6 +43,12 @@ function useDark() {
 export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [menu, setMenu] = useState(false);
+  // Chat panel: open on wide screens unless the visitor closed it.
+  const [chat, setChat] = useState(() => {
+    const saved = localStorage.getItem("voiceless-chat");
+    return saved ? saved === "open" : window.innerWidth >= 1440;
+  });
+  const toggleChat = (open: boolean) => { setChat(open); localStorage.setItem("voiceless-chat", open ? "open" : "closed"); };
   const [dark, setDark] = useDark();
   const go = (p: Page) => { setPage(p); setMenu(false); window.scrollTo(0, 0); };
 
@@ -55,7 +63,8 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="isolate min-h-screen bg-background text-foreground">
+      <img src={`/photos/${BACKDROP[page]}.jpg`} alt="" aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 h-full w-full scale-105 object-cover opacity-25 blur-[6px] dark:opacity-15" />
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur">
         <Sheet open={menu} onOpenChange={setMenu}>
           <SheetTrigger asChild>
@@ -71,7 +80,10 @@ export default function App() {
           <span className="text-xl font-bold">Voiceless</span>
         </button>
         <span className="hidden text-sm text-muted-foreground lg:inline">A voice for animals who can't ask for help</span>
-        <Button variant="outline" size="icon" className="ml-auto" aria-label="Toggle dark mode" onClick={() => setDark(!dark)}>
+        <Button className="ml-auto" onClick={() => toggleChat(!chat)} aria-expanded={chat}>
+          <MessageCircle /> <span className="hidden sm:inline">Ask Voiceless</span>
+        </Button>
+        <Button variant="outline" size="icon" aria-label="Toggle dark mode" onClick={() => setDark(!dark)}>
           {dark ? <Sun /> : <Moon />}
         </Button>
       </header>
@@ -82,9 +94,11 @@ export default function App() {
           <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col">
           {page === "home" && (
             <div className="space-y-8">
-              <section className="rounded-2xl bg-accent p-8 md:p-12">
+              <section className="relative isolate overflow-hidden rounded-2xl bg-accent p-8 md:p-12">
+                <img src="/photos/hero.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover blur-[2px]" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-accent via-accent/85 to-accent/20" />
                 <h1 className="max-w-xl text-4xl font-extrabold tracking-tight md:text-5xl">An animal needs help. Know exactly what to do.</h1>
-                <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+                <p className="mt-4 max-w-xl text-lg font-medium text-foreground">
                   Anywhere in the US: tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
                 </p>
                 <Button size="lg" className="mt-6" onClick={() => go("lost")}>Get help now <ArrowRight /></Button>
@@ -124,13 +138,25 @@ export default function App() {
           )}
           {/* Flow pages stay mounted so results survive switching tabs. */}
           {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
-          <div hidden={page !== "chat"}><ChatPage /></div>
-          <div className="mt-auto">
+          <div className="mt-auto rounded-xl bg-background/85 px-4 pb-2">
             <Footer />
           </div>
           </div>
         </main>
+        {/* Stays mounted so the conversation survives closing the panel. */}
+        <aside
+          hidden={!chat}
+          aria-label="Ask Voiceless"
+          className="fixed inset-x-0 top-16 bottom-0 z-20 border-l bg-card lg:sticky lg:inset-auto lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-96 lg:shrink-0"
+        >
+          <ChatPanel onClose={() => toggleChat(false)} />
+        </aside>
       </div>
+      {!chat && (
+        <Button size="lg" className="fixed right-5 bottom-5 z-20 rounded-full shadow-xl" onClick={() => toggleChat(true)}>
+          <MessageCircle /> Ask Voiceless
+        </Button>
+      )}
     </div>
   );
 }

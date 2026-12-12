@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, MessageCircle, RotateCcw, Send, Square } from "lucide-react";
+import { Loader2, MessageCircle, RotateCcw, Send, Square, X } from "lucide-react";
 import { safeUrl, streamChat, type Card, type ChatMessage, type Source } from "@/api";
 import { ActionCard } from "@/components/ActionCard";
 import { Markdown } from "@/components/Markdown";
@@ -23,7 +23,7 @@ const STARTERS = [
   "What foods are dangerous for cats?",
 ];
 
-export function ChatPage() {
+export function ChatPanel({ onClose }: { onClose: () => void }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -88,17 +88,22 @@ export function ChatPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="flex items-center gap-3 text-3xl font-bold"><MessageCircle className="size-8 text-primary" /> Ask Voiceless</h1>
-        <p className="mt-1 text-muted-foreground">Any question about animals. Answers come from live web search.</p>
+    <div className="flex h-full flex-col text-base">
+      <div className="flex items-center gap-2 border-b p-3">
+        <MessageCircle className="size-5 text-primary" />
+        <h2 className="text-lg font-bold">Ask Voiceless</h2>
+        {turns.length > 0 && (
+          <Button type="button" size="icon" variant="ghost" className="ml-auto" aria-label="New chat" onClick={() => { stop(); setTurns([]); }}><RotateCcw /></Button>
+        )}
+        <Button type="button" size="icon" variant="ghost" className={turns.length ? "" : "ml-auto"} aria-label="Close chat" onClick={onClose}><X /></Button>
       </div>
-      <p className="rounded-lg border border-dashed p-3 text-base text-muted-foreground">
-        <strong className="text-foreground">AI-generated.</strong> It can be wrong and is not veterinary advice. Check the sources.
+      <div className="flex-1 space-y-4 overflow-y-auto p-3 [&_[data-slot=button]]:h-auto [&_[data-slot=button]]:min-h-10 [&_[data-slot=button]]:whitespace-normal">
+      <p className="rounded-lg border border-dashed p-2 text-sm text-muted-foreground">
+        <strong className="text-foreground">AI-generated.</strong> Answers come from live web search, can be wrong and are not veterinary advice.
       </p>
 
       {turns.length === 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2">
           {STARTERS.map((s) => (
             <Button key={s} variant="outline" className="h-auto py-3 whitespace-normal" onClick={() => void send(s)}>{s}</Button>
           ))}
@@ -111,7 +116,7 @@ export function ChatPage() {
         ) : (
           <div key={i} className="space-y-4">
             {t.cards.map((c, j) => <ActionCard key={j} card={c} step={j + 1} />)}
-            {t.text && <div className="w-fit max-w-full rounded-2xl border bg-card px-4 py-3 text-lg leading-relaxed"><Markdown text={t.text} /></div>}
+            {t.text && <div className="w-fit max-w-full rounded-2xl border bg-card px-4 py-3 leading-relaxed"><Markdown text={t.text} /></div>}
             {t.status && <p className="flex items-center gap-2 text-muted-foreground" role="status"><Loader2 className="size-4 animate-spin" /> {t.status}…</p>}
             {t.error && <p className="text-destructive">{t.error}</p>}
             {t.sources.length > 0 && (
@@ -128,16 +133,14 @@ export function ChatPage() {
         ),
       )}
       <div ref={end} />
+      </div>
 
-      <form className="sticky bottom-0 flex gap-2 bg-background py-3" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
-        <Input value={input} maxLength={4000} onChange={(e) => setInput(e.target.value)} placeholder="Ask about a pet or wild animal…" aria-label="Your question" />
+      <form className="flex gap-2 border-t p-3" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
+        <Input value={input} maxLength={4000} onChange={(e) => setInput(e.target.value)} placeholder="Ask about an animal…" aria-label="Your question" />
         {busy ? (
           <Button type="button" size="icon" variant="outline" aria-label="Stop" onClick={stop}><Square /></Button>
         ) : (
           <Button type="submit" size="icon" aria-label="Send" disabled={!input.trim()}><Send /></Button>
-        )}
-        {turns.length > 0 && (
-          <Button type="button" size="icon" variant="ghost" aria-label="New chat" onClick={() => { stop(); setTurns([]); }}><RotateCcw /></Button>
         )}
       </form>
     </div>
