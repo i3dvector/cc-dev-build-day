@@ -138,7 +138,7 @@ export default function App() {
           )}
           {/* Flow pages stay mounted so results survive switching tabs. */}
           {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
-          <div className="mt-auto rounded-xl bg-background/85 px-4 pb-2">
+          <div className="mt-auto pt-8">
             <Footer />
           </div>
           </div>

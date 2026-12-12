@@ -40,7 +40,7 @@ export function parseDraft(draft: string): FlyerFields {
       raw = raw.split(/(?<=[.!?;])\s+/).filter((x) => !x.includes("[")).join(" ");
     const value = clean(raw);
     if (!value || /\[(pet name|phone|photo)/i.test(line) || /^(name|phone|call|contact)/.test(label)) continue;
-    if (/breed|type|animal/.test(label)) f.breed = value;
+    if (/breed|type|animal/.test(label)) f.breed = value.replace(/[,;]?\s*\(?\b(breed unknown|unknown breed|unknown|breed)\)?$/i, "").trim();
     else if (/look|descri|colou?r|mark/.test(label)) f.looks = value;
     else if (/seen|location|where/.test(label)) f.lastSeen = value;
     else if (/when|date|time/.test(label)) f.when = value;
