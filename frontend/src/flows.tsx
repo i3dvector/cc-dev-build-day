@@ -6,7 +6,7 @@ export const FLOWS = {
     title: "Lost or found pet",
     blurb: "Shelters to contact, a checklist and a printable flyer.",
     label: "What happened?",
-    example: "My beagle slipped out near Green Lake an hour ago.",
+    example: "My beagle slipped out near the park an hour ago.",
     kind: "LOST OR FOUND PET",
     find: "animal shelter",
   },

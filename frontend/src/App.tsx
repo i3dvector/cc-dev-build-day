@@ -83,7 +83,7 @@ export default function App() {
               <section className="rounded-2xl bg-accent p-8 md:p-12">
                 <h1 className="max-w-xl text-4xl font-extrabold tracking-tight md:text-5xl">An animal needs help. Know exactly what to do.</h1>
                 <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-                  Tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
+                  Anywhere in the US: tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
                 </p>
                 <Button size="lg" className="mt-6" onClick={() => go("lost")}>Get help now <ArrowRight /></Button>
               </section>

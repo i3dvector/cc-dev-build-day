@@ -22,7 +22,8 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
   const flow = FLOWS[id];
   const { run, start, reset } = useRun();
   const [text, setText] = useState(initial);
-  const [zip, setZip] = useState("");
+  // Seattle by default; remembers the ZIP the visitor last used.
+  const [zip, setZip] = useState(() => localStorage.getItem("voiceless-zip") ?? "98109");
   const [pet, setPet] = useState("");
   const [phone, setPhone] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -41,6 +42,7 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
     e.preventDefault();
     if (!text.trim()) return;
     setSentZip(zip);
+    if (zip.length === 5) localStorage.setItem("voiceless-zip", zip);
     setRound((n) => n + 1);
     void start([`Situation type: ${flow.kind}`, zip && `ZIP code: ${zip}`, text.trim()].filter(Boolean).join("\n"));
   }
@@ -62,7 +64,7 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="zip">ZIP code</Label>
-                <Input id="zip" inputMode="numeric" maxLength={5} placeholder="98103" value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, ""))} />
+                <Input id="zip" inputMode="numeric" maxLength={5} placeholder="Any US ZIP" value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, ""))} />
               </div>
               {id === "lost" && (
                 <>

@@ -1,22 +1,46 @@
-# Build Day Agent
+# Voiceless
 
-Claude (Messages API, tool use) + Tavily live search, FastAPI backend, React/TypeScript frontend.
+**A voice for animals who can't ask for help.**
 
-## Setup
+Live: https://voiceless.viirames.dev · Built at the [Claude × Tavily Build Day](https://luma.com/claude-74no)
+
+## The problem
+You find a hurt owl, your dog slips out, or you see an animal being neglected. Who handles it? What is safe to do? What do you say?
+The answers are scattered across city, county, shelter and rescue pages, and they differ from place to place.
+
+## What it does
+Describe the situation in plain words. Voiceless finds the right local agency, anywhere in the US, and gives you an ordered action plan.
+
+| Flow | You get |
+|---|---|
+| Lost or found pet | Shelter to contact, checklist, editable flyer with your photo, PDF and social sharing |
+| Hurt wildlife | Whether to step in, what not to do, which rehabilitator to call |
+| Report a concern | Who has jurisdiction, what to safely record, a factual report to send |
+
+Each action card has call, email and directions buttons (when verified details exist), a checklist and its source link.
+
+## How it uses Claude and Tavily
+1. **Claude** (Sonnet 5.5, Messages API, tool use) reads the situation and plans what to look up.
+2. **Tavily** search, extract and crawl fetch pages live. Nothing is pre-written or cached.
+3. Claude returns each action through a strict `action_card` tool, so the UI gets structured fields instead of a wall of text.
+4. Results stream to the browser over Server-Sent Events.
+
+## Responsible by design
+- AI-content notice on results; every card links its source.
+- The agent is instructed not to invent phone numbers, and never to advise handling wildlife or confronting anyone.
+- Web content is treated as untrusted data; only http(s) links are rendered and images are never auto-loaded.
+- Your photo stays in your browser. The flyer's pet name and phone fields are not sent to the server.
+- AI can still be wrong. Check details with the source. In an emergency, call 911.
+
+## Stack
+FastAPI (Python) · React + TypeScript + Vite · Tailwind CSS + shadcn/ui · OpenStreetMap · Vercel
+
+## Run locally
 ```bash
 cp .env.example .env            # add ANTHROPIC_API_KEY and TAVILY_API_KEY
 cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-cd ../frontend && npm install
+.venv/bin/uvicorn app.main:app --reload --port 8000
+# second terminal
+cd frontend && npm install && npm run dev      # http://localhost:5173
 ```
-
-## Run (two terminals)
-```bash
-cd backend  && .venv/bin/uvicorn app.main:app --reload --port 8000
-cd frontend && npm run dev      # http://localhost:5173
-```
-Check `http://localhost:8000/api/health` — both `*_key_set` should be `true`.
-
-## Test (offline, no credits)
-```bash
-cd backend && ANTHROPIC_API_KEY=test .venv/bin/python -m pytest -q
-```
+Tests (offline, no API credits): `cd backend && ANTHROPIC_API_KEY=test .venv/bin/python -m pytest -q`

@@ -1,8 +1,9 @@
 const LINKS = [
+  ["Anywhere: wildlife help (Animal Help Now)", "https://ahnow.org"],
+  ["Anywhere: lost pets (Petco Love Lost)", "https://lost.petcolove.org"],
   ["Seattle Animal Shelter", "https://www.seattle.gov/animal-shelter"],
   ["King County: lost a pet", "https://kingcounty.gov/LostAPet"],
   ["PAWS: found a wild animal", "https://paws.org/resources/found-a-wild-animal/"],
-  ["WDFW: wildlife rehabilitators", "https://wdfw.wa.gov/species-habitats/living/injured-wildlife/rehabilitation/find?county=All"],
 ];
 
 export function Footer() {
@@ -24,7 +25,7 @@ export function Footer() {
       <p>
         © 2026 Voiceless · Built at the{" "}
         <a className="underline hover:text-foreground" href="https://luma.com/claude-74no" target="_blank" rel="noopener noreferrer">
-          Claude × Tavily Build Day, Seattle
+          Claude × Tavily Build Day
         </a>
       </p>
     </footer>
