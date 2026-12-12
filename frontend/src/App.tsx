@@ -79,7 +79,7 @@ export default function App() {
       <div className="flex">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 border-r bg-card md:block">{nav}</aside>
         <main className="min-w-0 flex-1 p-4 md:p-8">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col">
           {page === "home" && (
             <div className="space-y-8">
               <section className="rounded-2xl bg-accent p-8 md:p-12">
@@ -125,7 +125,9 @@ export default function App() {
           {/* Flow pages stay mounted so results survive switching tabs. */}
           {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
           <div hidden={page !== "chat"}><ChatPage /></div>
-          <Footer />
+          <div className="mt-auto">
+            <Footer />
+          </div>
           </div>
         </main>
       </div>
