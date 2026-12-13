@@ -46,7 +46,10 @@ export async function streamChat(
     signal,
   });
   if (!res.ok || !res.body) {
-    onEvent({ type: "error", message: `Server error (${res.status}).` });
+    onEvent({
+      type: "error",
+      message: res.status === 429 ? "Too many requests. Please wait a minute and try again." : `Server error (${res.status}).`,
+    });
     return;
   }
 

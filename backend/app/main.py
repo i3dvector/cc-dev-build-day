@@ -9,14 +9,15 @@ import os
 from collections.abc import AsyncIterator
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import Depends, FastAPI, HTTPException, Path
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from . import config
 from .agent import run_agent
 from .deep import profile, research_status, start_research
+from .ratelimit import limit
 from .watch import find_posts
 
 logging.basicConfig(level=logging.INFO)
@@ -34,12 +35,18 @@ app.add_middleware(
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=40000)
+    content: str = Field(min_length=1, max_length=12000)
 
 
 class ChatRequest(BaseModel):
     # Bounded input: protects your credits from a runaway or malicious client.
-    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def total_size(self):
+        if sum(len(m.content) for m in self.messages) > 50_000:
+            raise ValueError("conversation too long")
+        return self
 
 
 @app.get("/api/health")
@@ -59,7 +66,7 @@ class WatchRequest(BaseModel):
     area: str = Field(min_length=2, max_length=120)
 
 
-@app.post("/api/watch")
+@app.post("/api/watch", dependencies=[Depends(limit("watch", per_minute=5, per_day=30))])
 async def watch(req: WatchRequest):
     try:
         return {"results": await find_posts(req.animal, req.breed, req.area)}
@@ -85,7 +92,7 @@ async def _tavily_call(job):
         raise HTTPException(status_code=502, detail="Tavily is unavailable right now.")
 
 
-@app.post("/api/research")
+@app.post("/api/research", dependencies=[Depends(limit("research", per_minute=5, per_day=30))])
 async def research(req: ResearchRequest):
     return {"id": await _tavily_call(start_research(req.topic))}
 
@@ -95,7 +102,7 @@ async def research_result(request_id: str = Path(pattern=r"^[A-Za-z0-9-]{8,64}$"
     return await _tavily_call(research_status(request_id))
 
 
-@app.post("/api/entity")
+@app.post("/api/entity", dependencies=[Depends(limit("entity", per_minute=5, per_day=30))])
 async def entity(req: EntityRequest):
     return await _tavily_call(profile(req.name, req.place))
 
@@ -106,7 +113,7 @@ async def _sse(req: ChatRequest) -> AsyncIterator[str]:
         yield f"data: {json.dumps(event)}\n\n"
 
 
-@app.post("/api/chat")
+@app.post("/api/chat", dependencies=[Depends(limit("chat", per_minute=5, per_day=40))])
 async def chat(req: ChatRequest):
     # text/event-stream = Server-Sent Events. X-Accel-Buffering stops nginx-style proxies buffering the stream.
     return StreamingResponse(

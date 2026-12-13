@@ -14,7 +14,7 @@ TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 # Model + behaviour knobs.
 MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 EFFORT = os.getenv("CLAUDE_EFFORT", "medium")  # low | medium | high | xhigh | max
-MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "16000"))
+MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "6000"))
 
 # Safety rails for the agent loop.
 MAX_TURNS = int(os.getenv("MAX_TURNS", "8"))  # model<->tool round trips per request

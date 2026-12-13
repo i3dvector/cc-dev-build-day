@@ -26,8 +26,9 @@ export function useRun() {
     const controller = new AbortController();
     abort.current = controller;
     if (!followUp) history.current = [];
-    const messages: ChatMessage[] = [...history.current.slice(-18), { role: "user", content: message.slice(0, 8000) }];
+    const messages: ChatMessage[] = [...history.current.slice(-8), { role: "user", content: message.slice(0, 8000) }];
     let reply = "";
+    while (messages[0]?.role === "assistant") messages.shift();
     setRun((r) => ({ ...(followUp ? r : empty), asked: message, text: "", error: "", status: "Thinking", busy: true }));
 
     try {
@@ -49,7 +50,7 @@ export function useRun() {
         },
         controller.signal,
       );
-      if (reply.trim()) history.current = [...messages, { role: "assistant", content: reply.slice(0, 40000) }];
+      if (reply.trim()) history.current = [...messages, { role: "assistant", content: reply.slice(0, 5000) }];
     } catch (err) {
       if ((err as Error).name !== "AbortError") patch(() => ({ error: "Could not reach the server." }));
     } finally {

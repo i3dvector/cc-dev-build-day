@@ -2,7 +2,9 @@
 
 **A voice for animals who can't ask for help.**
 
-Live: https://voiceless.viirames.dev · Built at the [Claude × Tavily Build Day](https://luma.com/claude-74no)
+🥈 **2nd place** at the [Claude × Tavily Build Day](https://luma.com/claude-74no), Seattle
+
+Live: https://voiceless.viirames.dev
 
 ## The problem
 You find a hurt owl, your dog slips out, or you see an animal being neglected. Who handles it? What is safe to do? What do you say?
@@ -37,6 +39,7 @@ Each action card has call, email and directions buttons (when verified details e
 - The agent is instructed not to invent phone numbers, and never to advise handling wildlife or confronting anyone.
 - Web content is treated as untrusted data; only http(s) links are rendered and images are never auto-loaded.
 - Your photo stays in your browser. The flyer's pet name and phone fields are not sent to the server.
+- Public endpoints are rate limited and request sizes are capped.
 - AI can still be wrong. Check details with the source. In an emergency, call 911.
 
 ## Stack

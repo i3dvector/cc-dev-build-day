@@ -43,10 +43,10 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
     const past: ChatMessage[] = turns
       .map((t) => ({
         role: t.role,
-        content: [...t.cards.map((c) => `Card: ${c.problem} -> ${c.agency}, ${c.phone}`), t.text].filter(Boolean).join("\n").slice(0, 40000),
+        content: [...t.cards.map((c) => `Card: ${c.problem} -> ${c.agency}, ${c.phone}`), t.text].filter(Boolean).join("\n").slice(0, 5000),
       }))
       .filter((m) => m.content)
-      .slice(-18);
+      .slice(-8);
     while (past[0]?.role === "assistant") past.shift();
     const content = past.length ? q : `ZIP code: ${zip}\n${q}`;
 

@@ -22,9 +22,9 @@ export function Footer() {
         In an emergency, call 911.
       </p>
       <p>
-        © 2026 Voiceless · Built with Claude and Tavily at the{" "}
+        © 2026 Voiceless · 2nd place, built with Claude and Tavily at the{" "}
         <a className="underline hover:text-foreground" href="https://luma.com/claude-74no" target="_blank" rel="noopener noreferrer">
-          Claude × Tavily Build Day
+          Claude × Tavily Build Day, Seattle
         </a>
       </p>
     </footer>
