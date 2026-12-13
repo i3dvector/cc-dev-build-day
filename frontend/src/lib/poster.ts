@@ -39,7 +39,8 @@ export function parseDraft(draft: string): FlyerFields {
     if (!/breed|type|animal|look|descri|colou?r|mark|seen|location|where|when|date|time|reward/.test(label))
       // Empty each [blank] first, so punctuation inside it cannot split it across two sentences.
       raw = raw.replace(/\[[^\]]*\]/g, "[]").split(/(?<=[.!?;])\s+/).filter((x) => !x.includes("[")).join(" ");
-    const value = clean(raw);
+    // Models sometimes fill a line with a non-answer; a poster should leave it out.
+    const value = clean(raw).replace(/^(not sure|unsure|unknown|not (known|specified|provided|given)|n\/?a|none|tbd)\b.*$/i, "");
     if (!value || /\[(pet name|phone|photo)/i.test(line) || /^(name|phone|call|contact)/.test(label)) continue;
     if (/breed|type|animal/.test(label)) f.breed = value.replace(/[,;]?\s*\(?\b(breed unknown|unknown breed|unknown|breed)\)?$/i, "").trim();
     else if (/look|descri|colou?r|mark/.test(label)) f.looks = value;
