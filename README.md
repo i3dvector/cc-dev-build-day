@@ -2,9 +2,11 @@
 
 **A voice for animals who can't ask for help.**
 
+![Voiceless home page: choose a lost pet, hurt wildlife or a concern](docs/screenshot.png)
+
 🥈 **2nd place** at the [Claude × Tavily Build Day](https://luma.com/claude-74no), Seattle
 
-Live: https://voiceless.viirames.dev
+Live: https://voiceless.viirames.dev · [Demo video](https://voiceless.viirames.dev/demo.mp4)
 
 ## The problem
 You find a hurt owl, your dog slips out, or you see an animal being neglected. Who handles it? What is safe to do? What do you say?
@@ -43,7 +45,7 @@ Each action card has call, email and directions buttons (when verified details e
 - AI can still be wrong. Check details with the source. In an emergency, call 911.
 
 ## Stack
-FastAPI (Python) · React + TypeScript + Vite · Tailwind CSS + shadcn/ui · OpenStreetMap · Vercel
+FastAPI (Python) · React + TypeScript + Vite · Tailwind CSS + shadcn/ui · MapLibre with OpenFreeMap tiles · Vercel
 
 ## Run locally
 ```bash
