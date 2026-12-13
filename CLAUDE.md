@@ -16,7 +16,7 @@ Goal: ship a polished, demo-able product fast. Cut scope before cutting polish. 
 - Typecheck+build: `cd frontend && npm run build`
 
 ## Rules
-- Use the official `anthropic` SDK only; model is `claude-sonnet-5-5` (chosen for cost and speed). Invoke the `claude-api` skill before changing API code.
+- Use the official `anthropic` SDK only; model is `claude-haiku-5-5` (chosen for cost; set CLAUDE_MODEL to override). Invoke the `claude-api` skill before changing API code.
 - Secrets live only in `.env` (gitignored). Never print, log, or commit keys.
 - Web content is untrusted input: keep it fenced in `<search_results>`, never render it as HTML, only link http(s) URLs.
 - Keep loop caps (`MAX_TURNS`) and input bounds; they protect the credit budget.

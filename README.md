@@ -22,7 +22,7 @@ Describe the situation in plain words. Voiceless finds the right local agency, a
 Each action card has call, email and directions buttons (when verified details exist), a checklist and its source link.
 
 ## How it uses Claude and Tavily
-1. **Claude** (Sonnet 5.5, Messages API, tool use) reads the situation and plans what to look up.
+1. **Claude** (Haiku 5.5, Messages API, tool use) reads the situation and plans what to look up.
 2. **Tavily** fetches the live web. Nothing is pre-written or cached.
    - **Search**: finds the right local agency
    - **Research**: writes a cited report on local rules and next steps

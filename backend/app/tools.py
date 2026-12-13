@@ -120,7 +120,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "agency": {"type": "string", "description": "Who owns it."},
                 "phone": {"type": "string", "description": "One verified phone number, digits and dashes only. Empty string if none."},
                 "email": {"type": "string", "description": "One verified email address. Empty string if none."},
-                "address": {"type": "string", "description": "Verified street address to visit. Empty string if none."},
+                "address": {"type": "string", "description": "Street address of this shelter, clinic or rehabilitator as shown in tool results, so it can be mapped. Plain address only, no notes. Empty string only if it has no place to visit."},
                 "source_url": {"type": "string", "description": "Page the contact came from."},
                 "steps": {"type": "array", "items": {"type": "string"}, "description": "3-6 short imperative steps, under 15 words each, in order."},
                 "warning": {"type": "string", "description": "The one most important thing NOT to do. Empty string if none."},

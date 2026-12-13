@@ -188,7 +188,7 @@ export function FlowPage({ id, request }: { id: FlowId; request?: HomeRequest })
         />
       )}
       {id === "lost" && <Watch current={petCase} />}
-      {run.asked && <ZipMap zip={sentZip} find={flow.find} />}
+      {run.asked && !run.busy && <ZipMap key={`map-${round}`} zip={sentZip} find={flow.find} cards={run.cards} />}
 
       {run.sources.length > 0 && (
         <details className="rounded-lg border p-3 text-sm">
