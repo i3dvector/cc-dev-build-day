@@ -37,7 +37,8 @@ export function parseDraft(draft: string): FlyerFields {
     let raw = m ? m[2] : line;
     // In notes, drop a whole sentence that still has a blank in it (no stray half-sentences).
     if (!/breed|type|animal|look|descri|colou?r|mark|seen|location|where|when|date|time|reward/.test(label))
-      raw = raw.split(/(?<=[.!?;])\s+/).filter((x) => !x.includes("[")).join(" ");
+      // Empty each [blank] first, so punctuation inside it cannot split it across two sentences.
+      raw = raw.replace(/\[[^\]]*\]/g, "[]").split(/(?<=[.!?;])\s+/).filter((x) => !x.includes("[")).join(" ");
     const value = clean(raw);
     if (!value || /\[(pet name|phone|photo)/i.test(line) || /^(name|phone|call|contact)/.test(label)) continue;
     if (/breed|type|animal/.test(label)) f.breed = value.replace(/[,;]?\s*\(?\b(breed unknown|unknown breed|unknown|breed)\)?$/i, "").trim();
