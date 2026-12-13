@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { statusFor } from "@/lib/tavily";
+import { statusFor } from "@/lib/status";
 import { streamChat, type Card, type ChatMessage, type Source } from "@/api";
 
 export interface Run {

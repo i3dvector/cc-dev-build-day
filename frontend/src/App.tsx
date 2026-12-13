@@ -21,35 +21,8 @@ const NAV = [
   { id: "how" as Page, title: "How it works", icon: Info },
 ];
 
-const FEATURES = [
-  ["Search", "Finds the right local agency, live, the moment you ask."],
-  ["Extract", "Reads official pages in full to confirm numbers, hours and rules."],
-  ["Research", "Reads many sources and writes a cited report on local rules and next steps."],
-  ["Entity", "Profiles the organization on a card, so you know who you are calling."],
-  ["Monitor", "Re-checks found-pet listings for your saved case and marks what is new."],
-  ["Map", "Lists an agency website's pages to find the exact report or lost-pet form."],
-  ["Crawl", "Surveys a shelter or rescue site when one page is not enough."],
-];
-
-function TavilyFeatures() {
-  return (
-    <section aria-label="Powered by Tavily" className="rounded-2xl border-2 border-primary/40 bg-card p-6">
-      <h2 className="text-2xl font-bold">Powered by Tavily</h2>
-      <p className="text-muted-foreground">Live web access, with Claude deciding what to look up.</p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(([name, what]) => (
-          <div key={name} className="rounded-xl bg-accent p-4">
-            <dt className="text-lg font-bold text-primary">{name}</dt>
-            <dd className="mt-1 text-base">{what}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
 const FAQ = [
-  ["Where do the answers come from?", "Every request runs a live web search with Tavily. Claude reads the results and builds your action plan. Each card links its source."],
+  ["Where do the answers come from?", "Every request runs a live web search. Claude reads the results and builds your action plan. Each card links its source."],
   ["Can I trust the phone numbers?", "They are taken from pages found during your search, but web pages can be out of date. Check the linked source for anything important."],
   ["What happens to my photo?", "It stays in your browser and is only used to make your flyer. Your pet's name and phone number are not sent to the server either."],
   ["Is this an official service?", "No. Voiceless is a hackathon project. In an emergency, call 911."],
@@ -145,7 +118,6 @@ export default function App() {
                   );
                 })}
               </div>
-              <TavilyFeatures />
               <Alert><AlertDescription className="text-foreground">If a person or animal is in immediate danger, call <a className="font-bold underline" href="tel:911">911</a> first.</AlertDescription></Alert>
             </div>
           )}
@@ -157,7 +129,6 @@ export default function App() {
                 <li>Voiceless searches official pages and rescue groups, live.</li>
                 <li>You get ordered actions with call, email and directions buttons.</li>
               </ol>
-              <TavilyFeatures />
               <Accordion type="single" collapsible>
                 {FAQ.map(([q, a]) => (
                   <AccordionItem key={q} value={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>

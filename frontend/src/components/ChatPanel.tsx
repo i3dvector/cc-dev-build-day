@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, MessageCircle, RotateCcw, Send, Square, X } from "lucide-react";
 import { safeUrl, streamChat, type Card, type ChatMessage, type Source } from "@/api";
 import { ActionCard } from "@/components/ActionCard";
-import { statusFor } from "@/lib/tavily";
+import { statusFor } from "@/lib/status";
 import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

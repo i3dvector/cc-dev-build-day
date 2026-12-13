@@ -78,7 +78,7 @@ export function Watch({ current }: { current: PetCase | null }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl"><BellRing className="size-5 text-primary" /> Watch for my pet</CardTitle>
         <CardDescription className="text-base">
-          Saved in this browser. Each check runs <strong>Tavily Search</strong> across found-pet listings and marks what is new.
+          Saved in this browser. Each check searches found-pet listings and marks what is new.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

@@ -15,15 +15,14 @@ export function Footer() {
         ))}
       </nav>
       <p>
-        <strong className="text-foreground">AI-generated guidance.</strong> Answers are written by AI (Claude) from live web search
-        (Tavily) and may be wrong or out of date. Check phone numbers, hours and rules with the linked source before relying on them.
+        <strong className="text-foreground">AI-generated guidance.</strong> Answers are written by AI from live web search and may be wrong or out of date. Check phone numbers, hours and rules with the linked source before relying on them.
       </p>
       <p>
         Voiceless is not a government agency, a veterinary service or an emergency service, and gives no veterinary or legal advice.
         In an emergency, call 911.
       </p>
       <p>
-        © 2026 Voiceless · Built at the{" "}
+        © 2026 Voiceless · Built with Claude and Tavily at the{" "}
         <a className="underline hover:text-foreground" href="https://luma.com/claude-74no" target="_blank" rel="noopener noreferrer">
           Claude × Tavily Build Day
         </a>
