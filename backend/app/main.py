@@ -113,7 +113,7 @@ async def _sse(req: ChatRequest) -> AsyncIterator[str]:
         yield f"data: {json.dumps(event)}\n\n"
 
 
-@app.post("/api/chat", dependencies=[Depends(limit("chat", per_minute=5, per_day=40))])
+@app.post("/api/chat", dependencies=[Depends(limit("chat", per_minute=3, per_day=15))])
 async def chat(req: ChatRequest):
     # text/event-stream = Server-Sent Events. X-Accel-Buffering stops nginx-style proxies buffering the stream.
     return StreamingResponse(
