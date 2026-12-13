@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const URGENCY = { emergency: "Do this now", today: "Today", routine: "When you can" } as const;
+const STRIP = { emergency: "border-t-destructive", today: "border-t-amber-500", routine: "border-t-primary" } as const;
 
 export function ActionCard({ card, step }: { card: CardData; step: number }) {
   const [draft, setDraft] = useState(card.report_draft);
@@ -22,12 +23,12 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
   const mailto = `mailto:${email}?subject=${encodeURIComponent(card.problem)}&body=${encodeURIComponent(draft.slice(0, 1800))}`;
 
   return (
-    <Card>
+    <Card className={`border-t-4 shadow-sm ${STRIP[card.urgency]}`}>
       <CardHeader>
         <Badge className="w-fit" variant={card.urgency === "emergency" ? "destructive" : "secondary"}>
           {step}. {URGENCY[card.urgency]}
         </Badge>
-        <CardTitle className="text-xl">{card.problem}</CardTitle>
+        <CardTitle className="text-xl font-semibold">{card.problem}</CardTitle>
         <CardDescription className="text-base">{card.agency}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -92,7 +93,7 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
         {card.agency && !/^(you\b|your\b|911)/i.test(card.agency) && <Profile name={card.agency} />}
 
         {source && (
-          <a className="inline-flex items-center gap-1 text-sm text-muted-foreground underline" href={source} target="_blank" rel="noopener noreferrer">
+          <a className="flex items-center gap-1 border-t pt-3 text-sm text-muted-foreground hover:text-primary hover:underline" href={source} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="size-4" />
             {host.endsWith(".gov") ? "Government source" : "Source"}: {host}
           </a>

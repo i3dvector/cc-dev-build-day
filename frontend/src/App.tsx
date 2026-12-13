@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
-import { Home, Info, Menu, MessageCircle, Moon, PawPrint, Sun, ArrowRight } from "lucide-react";
+import { Home, Info, Menu, MessageCircle, Moon, Sun, ArrowRight } from "lucide-react";
 import { FLOWS, type FlowId } from "@/flows";
 import { FlowPage } from "@/components/FlowPage";
 import { Footer } from "@/components/Footer";
+import { Logo } from "@/components/Logo";
 import { ChatPanel } from "@/components/ChatPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Page = "home" | "how" | FlowId;
 const IDS = Object.keys(FLOWS) as FlowId[];
-/* Soft background photo per section (CC0 / public domain, see public/photos/CREDITS.md). */
-const BACKDROP: Record<Page, string> = { home: "hero", how: "hero", lost: "lost", wildlife: "wildlife", concern: "concern" };
 
 const NAV = [
   { id: "home" as Page, title: "Home", icon: Home },
@@ -64,7 +62,6 @@ export default function App() {
 
   return (
     <div className="isolate min-h-screen bg-background text-foreground">
-      <img src={`/photos/${BACKDROP[page]}.jpg`} alt="" aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 h-full w-full scale-105 object-cover opacity-25 blur-[6px] dark:opacity-15" />
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur">
         <Sheet open={menu} onOpenChange={setMenu}>
           <SheetTrigger asChild>
@@ -76,8 +73,8 @@ export default function App() {
           </SheetContent>
         </Sheet>
         <button className="flex items-center gap-2" onClick={() => go("home")}>
-          <span className="rounded-xl bg-primary p-2 text-primary-foreground"><PawPrint className="size-5" /></span>
-          <span className="text-xl font-bold">Voiceless</span>
+          <Logo />
+          <span className="text-xl font-semibold tracking-tight">Voiceless</span>
         </button>
         <span className="hidden text-sm text-muted-foreground lg:inline">A voice for animals who can't ask for help</span>
         <Button className="ml-auto" onClick={() => toggleChat(!chat)} aria-expanded={chat}>
@@ -93,32 +90,41 @@ export default function App() {
         <main className="min-w-0 flex-1 p-4 md:p-8">
           <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col">
           {page === "home" && (
-            <div className="space-y-8">
-              <section className="relative isolate overflow-hidden rounded-2xl bg-accent p-8 md:p-12">
-                <img src="/photos/hero.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover blur-[2px]" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-accent via-accent/85 to-accent/20" />
-                <h1 className="max-w-xl text-4xl font-extrabold tracking-tight md:text-5xl">An animal needs help. Know exactly what to do.</h1>
-                <p className="mt-4 max-w-xl text-lg font-medium text-foreground">
-                  Anywhere in the US: tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
-                </p>
-                <Button size="lg" className="mt-6" onClick={() => go("lost")}>Get help now <ArrowRight /></Button>
+            <div className="space-y-10 pb-4">
+              <section className="grid overflow-hidden rounded-2xl border bg-card shadow-sm lg:grid-cols-[1.15fr_1fr]">
+                <div className="flex flex-col justify-center p-8 md:p-12">
+                  <p className="text-sm font-semibold tracking-wide text-primary uppercase">Animal help, anywhere in the US</p>
+                  <h1 className="mt-3 text-4xl leading-tight font-bold tracking-tight md:text-5xl">An animal needs help. Know exactly what to do.</h1>
+                  <p className="mt-4 text-lg text-muted-foreground">
+                    Tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
+                  </p>
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <Button size="lg" onClick={() => go("lost")}>Get help now <ArrowRight /></Button>
+                    <Button size="lg" variant="outline" onClick={() => toggleChat(true)}>Ask a question</Button>
+                  </div>
+                </div>
+                <img src="/photos/hero.jpg" alt="A puppy looking out from tall grass" className="h-64 w-full object-cover lg:h-full" />
               </section>
-              <div className="grid gap-4 lg:grid-cols-3">
+              <div className="grid gap-5 lg:grid-cols-3">
                 {IDS.map((id) => {
                   const f = FLOWS[id];
                   return (
-                    <Card key={id} className="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-lg" onClick={() => go(id)}>
+                    <Card key={id} className="group cursor-pointer transition hover:border-primary hover:shadow-md" onClick={() => go(id)}>
                       <CardHeader>
-                        <f.icon className="mb-2 size-10 text-primary" />
-                        <CardTitle className="text-xl"><button onClick={() => go(id)}>{f.title}</button></CardTitle>
+                        <span className="mb-3 flex size-12 items-center justify-center rounded-xl bg-accent text-primary"><f.icon className="size-6" /></span>
+                        <CardTitle className="text-lg font-semibold"><button onClick={() => go(id)}>{f.title}</button></CardTitle>
                         <CardDescription className="text-base">{f.blurb}</CardDescription>
                       </CardHeader>
-                      <CardContent className="flex items-center gap-1 font-medium text-primary">Start <ArrowRight className="size-4" /></CardContent>
+                      <CardContent className="flex items-center gap-1 font-medium text-primary">
+                        Start <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                      </CardContent>
                     </Card>
                   );
                 })}
               </div>
-              <Alert><AlertDescription className="text-foreground">If a person or animal is in immediate danger, call <a className="font-bold underline" href="tel:911">911</a> first.</AlertDescription></Alert>
+              <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-base">
+                If a person or animal is in immediate danger, call <a className="font-semibold underline" href="tel:911">911</a> first.
+              </p>
             </div>
           )}
           {page === "how" && (
@@ -152,11 +158,6 @@ export default function App() {
           <ChatPanel onClose={() => toggleChat(false)} />
         </aside>
       </div>
-      {!chat && (
-        <Button size="lg" className="fixed right-5 bottom-5 z-20 rounded-full shadow-xl" onClick={() => toggleChat(true)}>
-          <MessageCircle /> Ask Voiceless
-        </Button>
-      )}
     </div>
   );
 }
