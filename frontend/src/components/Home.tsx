@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { FLOWS, type FlowId } from "@/flows";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ZipField } from "@/components/ZipField";
 
 const IDS = Object.keys(FLOWS) as FlowId[];
 
@@ -41,11 +42,8 @@ export function Home({ onAsk, onOpen }: { onAsk: (id: FlowId, text: string, zip:
                 </button>
               ))}
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-muted-foreground">
-                ZIP
-                <Input inputMode="numeric" maxLength={5} value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, ""))} className="h-11 w-24" />
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ZipField id="home-zip" value={zip} onChange={setZip} />
               <Button type="submit" size="lg" disabled={!text.trim()}>Find help <ArrowRight /></Button>
             </div>
           </form>

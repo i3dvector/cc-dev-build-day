@@ -6,6 +6,7 @@ import { Home as HomePage } from "@/components/Home";
 import { Footer } from "@/components/Footer";
 import { Logo } from "@/components/Logo";
 import { ChatPanel } from "@/components/ChatPanel";
+import { Resizer, useWidth } from "@/components/Resizer";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -44,6 +45,9 @@ function useDark() {
 export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [menu, setMenu] = useState(false);
+  const [navWidth, setNavWidth] = useWidth("voiceless-nav-width", 240, 76, 340);
+  const [chatWidth, setChatWidth] = useWidth("voiceless-chat-width", 368, 300, 640);
+  const slim = navWidth < 170; // icons only
   const [requests, setRequests] = useState<Partial<Record<FlowId, HomeRequest>>>({});
   // Chat panel: open on wide screens unless the visitor closed it.
   const [chat, setChat] = useState(() => {
@@ -60,19 +64,21 @@ export default function App() {
   };
 
   // Field-guide thumb tabs: the open section's tab takes the colour of the page it belongs to.
-  const nav = (
+  const tabs = (iconsOnly: boolean) => (
     <nav className="flex flex-col gap-1.5 py-3 pl-3">
       {NAV.map((n) => {
         const open = page === n.id;
         return (
           <button
             key={n.id}
+            title={iconsOnly ? n.title : undefined}
+            aria-label={iconsOnly ? n.title : undefined}
             aria-current={open ? "page" : undefined}
             onClick={() => go(n.id)}
             style={open ? undefined : { backgroundColor: TAB[n.id] }}
             className={`flex h-13 items-center gap-3 rounded-l-lg px-4 text-left text-lg font-bold transition-[margin] ${open ? "ml-0 bg-background text-foreground" : "ml-3 text-[#16211a] hover:ml-1"}`}
           >
-            <n.icon className="size-5 shrink-0" /> {n.title}
+            <n.icon className="size-5 shrink-0" /> {!iconsOnly && <span className="truncate">{n.title}</span>}
           </button>
         );
       })}
@@ -88,7 +94,7 @@ export default function App() {
           </SheetTrigger>
           <SheetContent side="left" className="bg-shell pr-0">
             <SheetTitle className="p-4 text-shell-foreground">Voiceless</SheetTitle>
-            {nav}
+            {tabs(false)}
           </SheetContent>
         </Sheet>
         <button className="flex items-center gap-2" onClick={() => go("home")}>
@@ -105,7 +111,8 @@ export default function App() {
       </header>
 
       <div className="flex">
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 md:block">{nav}</aside>
+        <aside style={{ width: navWidth }} className="sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 md:block">{tabs(slim)}</aside>
+        <Resizer width={navWidth} onWidth={setNavWidth} side="left" label="Resize navigation" className="order-none -mr-2 hidden md:flex" />
         <main className="min-w-0 flex-1 bg-background p-4 md:rounded-tl-lg md:p-10">
           <div className="mx-auto flex min-h-[calc(100dvh-9rem)] max-w-4xl flex-col">
           {page === "home" && <HomePage onAsk={ask} onOpen={go} />}
@@ -131,11 +138,13 @@ export default function App() {
           </div>
           </div>
         </main>
+        {chat && <Resizer width={chatWidth} onWidth={setChatWidth} side="right" label="Resize chat" className="ml-1 hidden lg:flex" />}
         {/* Stays mounted so the conversation survives closing the panel. */}
         <aside
           hidden={!chat}
           aria-label="Ask Voiceless"
-          className="fixed inset-x-0 top-16 bottom-0 z-20 overflow-hidden bg-card lg:sticky lg:inset-auto lg:top-16 lg:mx-3 lg:h-[calc(100dvh-4rem)] lg:w-92 lg:shrink-0 lg:rounded-t-lg"
+          style={{ "--chat-width": `${chatWidth}px` } as React.CSSProperties}
+          className="fixed inset-x-0 top-16 bottom-0 z-20 overflow-hidden bg-card lg:sticky lg:inset-auto lg:top-16 lg:mr-3 lg:h-[calc(100dvh-4rem)] lg:w-(--chat-width) lg:shrink-0 lg:rounded-t-lg"
         >
           <ChatPanel onClose={() => toggleChat(false)} />
         </aside>

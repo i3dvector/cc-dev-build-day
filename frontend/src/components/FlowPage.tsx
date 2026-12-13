@@ -10,6 +10,7 @@ import { Flyer, readPhoto, type Photo } from "@/components/Flyer";
 import { Watch, type PetCase } from "@/components/Watch";
 import { parseDraft } from "@/lib/poster";
 import { DeepResearch } from "@/components/DeepDive";
+import { ZipField } from "@/components/ZipField";
 import { ZipMap } from "@/components/ZipMap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -97,9 +98,9 @@ export function FlowPage({ id, request }: { id: FlowId; request?: HomeRequest })
               <Textarea id="what" className="min-h-24 text-base" maxLength={6000} value={text} placeholder={flow.example} onChange={(e) => setText(e.target.value)} />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
+              <div className="space-y-2 sm:col-span-3">
                 <Label htmlFor="zip">ZIP code</Label>
-                <Input id="zip" inputMode="numeric" maxLength={5} placeholder="Any US ZIP" value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, ""))} />
+                <ZipField id="zip" value={zip} onChange={setZip} />
               </div>
               {id === "lost" && (
                 <>
