@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
-import { Home, Info, Menu, MessageCircle, Moon, Sun, ArrowRight } from "lucide-react";
+import { Home, Info, Menu, MessageCircle, Moon, Sun } from "lucide-react";
 import { FLOWS, type FlowId } from "@/flows";
-import { FlowPage } from "@/components/FlowPage";
+import { FlowPage, type HomeRequest } from "@/components/FlowPage";
+import { Home as HomePage } from "@/components/Home";
 import { Footer } from "@/components/Footer";
 import { Logo } from "@/components/Logo";
 import { ChatPanel } from "@/components/ChatPanel";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 type Page = "home" | "how" | FlowId;
 const IDS = Object.keys(FLOWS) as FlowId[];
+
+/* One thumb-index colour per section. */
+const TAB: Record<Page, string> = { home: "#e8eee4", lost: FLOWS.lost.color, wildlife: FLOWS.wildlife.color, concern: FLOWS.concern.color, how: "#d8d5c8" };
 
 const NAV = [
   { id: "home" as Page, title: "Home", icon: Home },
@@ -41,6 +44,7 @@ function useDark() {
 export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [menu, setMenu] = useState(false);
+  const [requests, setRequests] = useState<Partial<Record<FlowId, HomeRequest>>>({});
   // Chat panel: open on wide screens unless the visitor closed it.
   const [chat, setChat] = useState(() => {
     const saved = localStorage.getItem("voiceless-chat");
@@ -50,83 +54,61 @@ export default function App() {
   const [dark, setDark] = useDark();
   const go = (p: Page) => { setPage(p); setMenu(false); window.scrollTo(0, 0); };
 
+  const ask = (id: FlowId, text: string, zip: string) => {
+    setRequests((r) => ({ ...r, [id]: { text, zip, n: (r[id]?.n ?? 0) + 1 } }));
+    go(id);
+  };
+
+  // Field-guide thumb tabs: the open section's tab takes the colour of the page it belongs to.
   const nav = (
-    <nav className="flex flex-col gap-1 p-3">
-      {NAV.map((n) => (
-        <Button key={n.id} variant={page === n.id ? "secondary" : "ghost"} size="lg" className="justify-start" onClick={() => go(n.id)}>
-          <n.icon /> {n.title}
-        </Button>
-      ))}
+    <nav className="flex flex-col gap-1.5 py-3 pl-3">
+      {NAV.map((n) => {
+        const open = page === n.id;
+        return (
+          <button
+            key={n.id}
+            aria-current={open ? "page" : undefined}
+            onClick={() => go(n.id)}
+            style={open ? undefined : { backgroundColor: TAB[n.id] }}
+            className={`flex h-13 items-center gap-3 rounded-l-lg px-4 text-left text-lg font-bold transition-[margin] ${open ? "ml-0 bg-background text-foreground" : "ml-3 text-[#16211a] hover:ml-1"}`}
+          >
+            <n.icon className="size-5 shrink-0" /> {n.title}
+          </button>
+        );
+      })}
     </nav>
   );
 
   return (
-    <div className="isolate min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur">
+    <div className="min-h-screen bg-shell text-foreground">
+      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 bg-shell px-4 text-shell-foreground">
         <Sheet open={menu} onOpenChange={setMenu}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu"><Menu /></Button>
           </SheetTrigger>
-          <SheetContent side="left">
-            <SheetTitle className="p-4">Voiceless</SheetTitle>
+          <SheetContent side="left" className="bg-shell pr-0">
+            <SheetTitle className="p-4 text-shell-foreground">Voiceless</SheetTitle>
             {nav}
           </SheetContent>
         </Sheet>
         <button className="flex items-center gap-2" onClick={() => go("home")}>
           <Logo />
-          <span className="text-xl font-semibold tracking-tight">Voiceless</span>
+          <span className="font-heading text-2xl font-bold">Voiceless</span>
         </button>
-        <span className="hidden text-sm text-muted-foreground lg:inline">A voice for animals who can't ask for help</span>
-        <Button className="ml-auto" onClick={() => toggleChat(!chat)} aria-expanded={chat}>
+        <span className="hidden font-heading text-lg italic opacity-80 lg:inline">A voice for animals who can't ask for help</span>
+        <Button className="ml-auto bg-[#a9c9e0] text-[#16211a] hover:bg-[#bfd8ea]" onClick={() => toggleChat(!chat)} aria-expanded={chat}>
           <MessageCircle /> <span className="hidden sm:inline">Ask Voiceless</span>
         </Button>
-        <Button variant="outline" size="icon" aria-label="Toggle dark mode" onClick={() => setDark(!dark)}>
+        <Button variant="ghost" size="icon" aria-label="Toggle dark mode" onClick={() => setDark(!dark)}>
           {dark ? <Sun /> : <Moon />}
         </Button>
       </header>
 
       <div className="flex">
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 border-r bg-card md:block">{nav}</aside>
-        <main className="min-w-0 flex-1 p-4 md:p-8">
-          <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col">
-          {page === "home" && (
-            <div className="space-y-10 pb-4">
-              <section className="grid overflow-hidden rounded-2xl border bg-card shadow-sm lg:grid-cols-[1.15fr_1fr]">
-                <div className="flex flex-col justify-center p-8 md:p-12">
-                  <p className="text-sm font-semibold tracking-wide text-primary uppercase">Animal help, anywhere in the US</p>
-                  <h1 className="mt-3 text-4xl leading-tight font-bold tracking-tight md:text-5xl">An animal needs help. Know exactly what to do.</h1>
-                  <p className="mt-4 text-lg text-muted-foreground">
-                    Tell us what's happening. Voiceless searches live and gives you who to call, what to do, and a flyer or report ready to send.
-                  </p>
-                  <div className="mt-7 flex flex-wrap gap-3">
-                    <Button size="lg" onClick={() => go("lost")}>Get help now <ArrowRight /></Button>
-                    <Button size="lg" variant="outline" onClick={() => toggleChat(true)}>Ask a question</Button>
-                  </div>
-                </div>
-                <img src="/photos/hero.jpg" alt="A puppy looking out from tall grass" className="h-64 w-full object-cover lg:h-full" />
-              </section>
-              <div className="grid gap-5 lg:grid-cols-3">
-                {IDS.map((id) => {
-                  const f = FLOWS[id];
-                  return (
-                    <Card key={id} className="group cursor-pointer transition hover:border-primary hover:shadow-md" onClick={() => go(id)}>
-                      <CardHeader>
-                        <span className="mb-3 flex size-12 items-center justify-center rounded-xl bg-accent text-primary"><f.icon className="size-6" /></span>
-                        <CardTitle className="text-lg font-semibold"><button onClick={() => go(id)}>{f.title}</button></CardTitle>
-                        <CardDescription className="text-base">{f.blurb}</CardDescription>
-                      </CardHeader>
-                      <CardContent className="flex items-center gap-1 font-medium text-primary">
-                        Start <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-              <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-base">
-                If a person or animal is in immediate danger, call <a className="font-semibold underline" href="tel:911">911</a> first.
-              </p>
-            </div>
-          )}
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 md:block">{nav}</aside>
+        <main className="min-w-0 flex-1 bg-background p-4 md:rounded-tl-lg md:p-10">
+          <div className="mx-auto flex min-h-[calc(100dvh-9rem)] max-w-4xl flex-col">
+          {page === "home" && <HomePage onAsk={ask} onOpen={go} />}
           {page === "how" && (
             <div className="space-y-4">
               <h1 className="text-3xl font-bold">How it works</h1>
@@ -143,7 +125,7 @@ export default function App() {
             </div>
           )}
           {/* Flow pages stay mounted so results survive switching tabs. */}
-          {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} initial="" /></div>)}
+          {IDS.map((id) => <div key={id} hidden={page !== id}><FlowPage id={id} request={requests[id]} /></div>)}
           <div className="mt-auto pt-8">
             <Footer />
           </div>
@@ -153,7 +135,7 @@ export default function App() {
         <aside
           hidden={!chat}
           aria-label="Ask Voiceless"
-          className="fixed inset-x-0 top-16 bottom-0 z-20 border-l bg-card lg:sticky lg:inset-auto lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-96 lg:shrink-0"
+          className="fixed inset-x-0 top-16 bottom-0 z-20 overflow-hidden bg-card lg:sticky lg:inset-auto lg:top-16 lg:mx-3 lg:h-[calc(100dvh-4rem)] lg:w-92 lg:shrink-0 lg:rounded-t-lg"
         >
           <ChatPanel onClose={() => toggleChat(false)} />
         </aside>

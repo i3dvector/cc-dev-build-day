@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Camera, Loader2, RotateCcw, Search, X } from "lucide-react";
@@ -21,10 +21,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const FLYER = /^\s*(LOST|FOUND)\b/i;
 
-export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
+export interface HomeRequest {
+  text: string;
+  zip: string;
+  n: number;
+}
+
+export function FlowPage({ id, request }: { id: FlowId; request?: HomeRequest }) {
   const flow = FLOWS[id];
   const { run, start, reset } = useRun();
-  const [text, setText] = useState(initial);
+  const [text, setText] = useState("");
   // Seattle by default; remembers the ZIP the visitor last used.
   const [zip, setZip] = useState(() => localStorage.getItem("voiceless-zip") ?? "98109");
   const [pet, setPet] = useState("");
@@ -52,23 +58,38 @@ export function FlowPage({ id, initial }: { id: FlowId; initial: string }) {
       }
     : null;
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    setSentZip(zip);
-    if (zip.length === 5) localStorage.setItem("voiceless-zip", zip);
+  function ask(what: string, where: string) {
+    if (!what.trim()) return;
+    setSentZip(where);
+    if (where.length === 5) localStorage.setItem("voiceless-zip", where);
     setRound((n) => n + 1);
-    void start([`Situation type: ${flow.kind}`, zip && `ZIP code: ${zip}`, text.trim()].filter(Boolean).join("\n"));
+    void start([`Situation type: ${flow.kind}`, where && `ZIP code: ${where}`, what.trim()].filter(Boolean).join("\n"));
   }
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    ask(text, zip);
+  };
+
+  // A question typed on the home page starts here.
+  useEffect(() => {
+    if (!request) return;
+    setText(request.text);
+    setZip(request.zip);
+    ask(request.text, request.zip);
+  }, [request?.n]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-3 text-3xl font-bold"><flow.icon className="size-8 text-primary" /> {flow.title}</h1>
-        <p className="mt-1 text-muted-foreground">{flow.blurb}</p>
+      <div className="flex items-end justify-between gap-6 border-b-2 border-foreground/80 pb-4">
+        <div>
+          <h1 className="text-4xl font-bold">{flow.title}</h1>
+          <p className="mt-1 font-heading text-lg text-muted-foreground italic">{flow.blurb}</p>
+        </div>
+        <img src={flow.plate} alt="" aria-hidden="true" className="plate hidden h-32 w-32 shrink-0 object-contain sm:block" />
       </div>
 
-      <Card>
+      <Card className="border border-foreground/25 shadow-none">
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-2">

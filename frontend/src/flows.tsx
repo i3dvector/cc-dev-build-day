@@ -2,6 +2,8 @@ import { Dog, Bird, ShieldAlert } from "lucide-react";
 
 export const FLOWS = {
   lost: {
+    color: "#e9b949",
+    plate: "/plates/lost.jpg",
     icon: Dog,
     title: "Lost or found pet",
     blurb: "Shelters to contact, a checklist and a printable flyer.",
@@ -11,6 +13,8 @@ export const FLOWS = {
     find: "animal shelter",
   },
   wildlife: {
+    color: "#9cc58b",
+    plate: "/plates/wildlife.jpg",
     icon: Bird,
     title: "Hurt wildlife",
     blurb: "Should you step in? What is safe, and who rescues them.",
@@ -20,6 +24,8 @@ export const FLOWS = {
     find: "wildlife rehabilitation",
   },
   concern: {
+    color: "#e58a6a",
+    plate: "/plates/concern.jpg",
     icon: ShieldAlert,
     title: "Report a concern",
     blurb: "Who has jurisdiction, what to record, and a factual report.",

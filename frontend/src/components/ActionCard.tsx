@@ -3,14 +3,12 @@ import { Phone, Mail, ExternalLink, Navigation, Copy, Check, TriangleAlert } fro
 import { Profile } from "@/components/DeepDive";
 import { safeUrl, type Card as CardData } from "@/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const URGENCY = { emergency: "Do this now", today: "Today", routine: "When you can" } as const;
-const STRIP = { emergency: "border-t-destructive", today: "border-t-amber-500", routine: "border-t-primary" } as const;
+const WHEN = { emergency: "bg-destructive text-white", today: "bg-[#e9b949] text-[#16211a]", routine: "bg-secondary text-secondary-foreground" } as const;
 
 export function ActionCard({ card, step }: { card: CardData; step: number }) {
   const [draft, setDraft] = useState(card.report_draft);
@@ -23,18 +21,16 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
   const mailto = `mailto:${email}?subject=${encodeURIComponent(card.problem)}&body=${encodeURIComponent(draft.slice(0, 1800))}`;
 
   return (
-    <Card className={`border-t-4 shadow-sm ${STRIP[card.urgency]}`}>
-      <CardHeader>
-        <Badge className="w-fit" variant={card.urgency === "emergency" ? "destructive" : "secondary"}>
-          {step}. {URGENCY[card.urgency]}
-        </Badge>
-        <CardTitle className="text-xl font-semibold">{card.problem}</CardTitle>
-        <CardDescription className="text-base">{card.agency}</CardDescription>
+    <Card className="border border-foreground/25 shadow-none">
+      <CardHeader className="border-b-2 border-foreground/80 pb-4">
+        <span className={`w-fit rounded px-2.5 py-0.5 text-sm font-bold ${WHEN[card.urgency]}`}>{step}. {URGENCY[card.urgency]}</span>
+        <CardTitle className="font-heading text-2xl font-bold">{card.problem}</CardTitle>
+        <CardDescription className="font-heading text-lg italic">{card.agency}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
           {phone.length >= 3 && (
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="bg-call text-white hover:bg-call/90">
               <a href={`tel:${phone}`}><Phone /> Call {card.phone}</a>
             </Button>
           )}
@@ -52,6 +48,7 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
           )}
         </div>
 
+        <h3 className="text-lg font-bold">Do</h3>
         <ul className="space-y-3 text-lg leading-relaxed">
           {card.steps.map((s, i) => (
             <li key={i}>
@@ -68,10 +65,10 @@ export function ActionCard({ card, step }: { card: CardData; step: number }) {
         </ul>
 
         {card.warning && (
-          <Alert className="border-2 border-amber-500 bg-amber-50 text-base dark:bg-amber-950/40">
-            <TriangleAlert />
-            <AlertDescription className="text-base font-medium text-foreground">{card.warning}</AlertDescription>
-          </Alert>
+          <div className="rounded-lg border border-[#a83f1b]/40 bg-[#f7ded3] p-4 text-[#3d1406] dark:bg-[#3d231a] dark:text-[#ffe2d6]">
+            <h3 className="flex items-center gap-2 text-lg font-bold"><TriangleAlert className="size-5" /> Do not</h3>
+            <p className="mt-1 text-lg">{card.warning.replace(/^(please )?(do not|don't|never)\s+/i, "").replace(/^./, (ch) => ch.toUpperCase())}</p>
+          </div>
         )}
 
         <details className="rounded-lg border p-3">

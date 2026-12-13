@@ -92,7 +92,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
     <div className="flex h-full flex-col text-base">
       <div className="flex items-center gap-2 border-b p-3">
         <MessageCircle className="size-5 text-primary" />
-        <h2 className="text-lg font-bold">Ask Voiceless</h2>
+        <h2 className="text-xl font-bold">Ask Voiceless</h2>
         {turns.length > 0 && (
           <Button type="button" size="icon" variant="ghost" className="ml-auto" aria-label="New chat" onClick={() => { stop(); setTurns([]); }}><RotateCcw /></Button>
         )}

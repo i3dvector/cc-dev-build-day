@@ -8,34 +8,34 @@ web
 
 ## Stack
 
-Delegated: plain static HTML/CSS, with no build step. The project is empty, so this is the simplest starting point; it can move to a framework later if the product needs one.
+React + TypeScript + Vite, Tailwind CSS v4 + shadcn/ui; Python FastAPI backend; deployed on Vercel.
 
 ## Users
 
-Developers and engineers. Their exact situation and job-to-be-done are not yet defined.
+People in the United States (Seattle first) who have just met an animal problem: a lost or found pet, hurt wildlife, or suspected neglect. Often on a phone, outdoors, stressed, not experts. Also used on laptops, and now viewed by recruiters as a portfolio piece.
 
 ## Product Purpose
 
-Not decided yet. The product's purpose and what success means are open decisions to be settled before the first surface is designed.
+Turn one plain sentence into the right local action: who to call, what to do, what not to do, and a flyer or report ready to send.
 
 ## Positioning
 
-Not decided yet. The mechanism or claim that distinguishes this product from similar ones is an open decision.
+Routes to the right local agency by live web search and hands over things to use, not a chat answer.
 
 ## Operating Context
 
-Not yet established. Developers evaluating or using the product are the assumed context; the tools and workflows they use are unknown.
+Used in the moment, one-handed, often outdoors. Occasional use, so nothing may need learning.
 
 ## Capabilities and Constraints
 
-No confirmed functionality yet. Stack is static HTML/CSS (delegated choice, see above). Everything else is undecided.
+Three flows (lost or found pet, hurt wildlife, report a concern), Ask Voiceless chat, action cards (call, email, directions, checklist, source), lost-pet flyer with photo, PDF and sharing, saved-case re-check, deep research, map. Must keep: side navigation and a chat panel available on every page. AI-generated notice and emergency (911) message stay.
 
 ## Evidence on Hand
 
-None. No content, data, demonstrations, testimonials, or assets exist yet. Future work must not fabricate any of them.
+2nd place, Claude × Tavily Build Day, Seattle. One CC0 puppy photo (frontend/public/photos/hero.jpg). No user testimonials or usage figures; do not invent any.
 
 ## Product Principles
 
-- Serve developers first: optimize for technical clarity and speed of comprehension.
-- Keep the stack simple until a real requirement justifies more.
-- Leave product-defining decisions open until they are confirmed, rather than inventing them.
+- Clarity under stress beats decoration.
+- Never invent a phone number; show the source.
+- The identity should be recognisably about animals and neighbourhoods, not a generic AI app.

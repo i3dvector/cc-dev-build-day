@@ -1,13 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/source-serif-4/wght-italic.css";
+@import "@fontsource-variable/source-sans-3";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-heading: 'Source Serif 4 Variable', serif;
+    --color-shell: var(--shell);
+    --color-shell-foreground: var(--shell-foreground);
+    --color-call: var(--call);
+    --font-sans: 'Source Sans 3 Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -130,41 +135,53 @@
 }
 html { font-size: 17px; }
 
-/* Voiceless theme: deep teal on neutral grays. Amber and red stay reserved for warnings and emergencies. */
+/* Voiceless theme: a naturalist's field guide. Moss cloth cover, white plates, one colour per section. */
 :root {
-  --background: oklch(0.982 0.004 200);
-  --foreground: oklch(0.22 0.02 230);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 230);
-  --popover: oklch(1 0 0);
-  --primary: oklch(0.51 0.09 186);
-  --primary-foreground: oklch(0.99 0.005 190);
-  --secondary: oklch(0.945 0.025 190);
-  --secondary-foreground: oklch(0.3 0.06 190);
-  --accent: oklch(0.955 0.025 190);
-  --accent-foreground: oklch(0.3 0.06 190);
-  --muted: oklch(0.96 0.006 210);
-  --muted-foreground: oklch(0.46 0.022 230);
-  --border: oklch(0.91 0.01 215);
-  --input: oklch(0.87 0.014 215);
-  --ring: oklch(0.51 0.09 186);
-  --radius: 0.65rem;
+  --shell: #1f3d2c;
+  --shell-foreground: #f3f7f2;
+  --call: #a83f1b;
+  --background: #fcfcf9;
+  --foreground: #16211a;
+  --card: #ffffff;
+  --card-foreground: #16211a;
+  --popover: #ffffff;
+  --primary: #1f3d2c;
+  --primary-foreground: #ffffff;
+  --secondary: #e8eee4;
+  --secondary-foreground: #16211a;
+  --accent: #dfe9d8;
+  --accent-foreground: #16211a;
+  --muted: #eef1ea;
+  --muted-foreground: #47564c;
+  --border: #cdd5c9;
+  --input: #8a968b;
+  --ring: #2f6b47;
+  --radius: 0.45rem;
 }
 .dark {
-  --background: oklch(0.18 0.015 230);
-  --foreground: oklch(0.95 0.006 210);
-  --card: oklch(0.22 0.018 230);
-  --card-foreground: oklch(0.95 0.006 210);
-  --popover: oklch(0.22 0.018 230);
-  --primary: oklch(0.77 0.11 182);
-  --primary-foreground: oklch(0.18 0.03 200);
-  --secondary: oklch(0.29 0.035 200);
-  --secondary-foreground: oklch(0.93 0.03 190);
-  --accent: oklch(0.29 0.035 200);
-  --accent-foreground: oklch(0.93 0.03 190);
-  --muted: oklch(0.27 0.018 230);
-  --muted-foreground: oklch(0.76 0.02 220);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.77 0.11 182);
+  --shell: #0e1711;
+  --shell-foreground: #e6efe4;
+  --call: #c65528;
+  --background: #18211b;
+  --foreground: #eef3ec;
+  --card: #1f2a23;
+  --card-foreground: #eef3ec;
+  --popover: #1f2a23;
+  --primary: #b7d6a8;
+  --primary-foreground: #14231a;
+  --secondary: #2b3a30;
+  --secondary-foreground: #eef3ec;
+  --accent: #2b3a30;
+  --accent-foreground: #eef3ec;
+  --muted: #27332b;
+  --muted-foreground: #b3c2b6;
+  --border: #3a4a3e;
+  --input: #5d6f62;
+  --ring: #b7d6a8;
 }
+body { background: var(--shell); }
+h1, h2, h3 { font-family: 'Source Serif 4 Variable', serif; }
+::selection { background: #e9b949; color: #16211a; }
+/* Plates sit on the page like printed ink. */
+.plate { mix-blend-mode: multiply; }
+.dark .plate { mix-blend-mode: normal; border-radius: var(--radius); }
